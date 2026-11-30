@@ -14,6 +14,8 @@
         container-color: var(--mat-menu-container-color, var(--mat-sys-surface-container)),
       )
     );
+
+    --mat-menu-divider-color: var(--mat-sys-outline-variant);
   }
 
   .mat-mdc-menu-item {
