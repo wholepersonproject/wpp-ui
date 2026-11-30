@@ -29,14 +29,21 @@ export const PRIMARY_NAVIGATION_ITEMS: readonly HeaderShellNavigationItem[] = [
 export const APP_MENU_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'home', label: 'Home', link: '/' },
   {
-    id: 'multiscale-model-explorer',
-    label: 'Multiscale Model Explorer',
-    link: 'https://wholepersonproject.github.io/wpp-eui-experiment/',
-  },
-  {
     id: 'kg-explorer',
     label: 'Knowledge Graph Explorer',
     link: 'https://kg.wholepersonphysiome.org',
+  },
+  {
+    id: 'multiscale-model-explorer',
+    label: 'Multiscale Model Explorer',
+    link: 'https://wholepersonproject.github.io/wpp-eui-experiment/',
+    external: true,
+  },
+  {
+    id: 'viziome',
+    label: 'Viziome',
+    link: 'https://cdn.wholepersonphysiome.org/viziome/',
+    external: true,
   },
   CONTACT_ITEM,
 ];
