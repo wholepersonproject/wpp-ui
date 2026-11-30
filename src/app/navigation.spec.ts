@@ -33,6 +33,21 @@ describe('navigation', () => {
     expect(contactItem).not.toHaveProperty('icon');
   });
 
+  it('lists apps alphabetically between the home and contact links', () => {
+    const labels = APP_MENU_ITEMS.map((item) => item.label);
+    const appLabels = labels.slice(1, -1);
+
+    expect(labels[0]).toBe('Home');
+    expect(appLabels).toEqual([...appLabels].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it.each([
+    ['multiscale-model-explorer', 'https://wholepersonproject.github.io/wpp-eui-experiment/'],
+    ['viziome', 'https://cdn.wholepersonphysiome.org/viziome/'],
+  ])('opens %s in a new tab', (id, link) => {
+    expect(APP_MENU_ITEMS).toContainEqual(expect.objectContaining({ id, link, external: true }));
+  });
+
   it('keeps the contact link out of the desktop header navigation', () => {
     expect(PRIMARY_NAVIGATION_ITEMS).not.toContainEqual(expect.objectContaining({ id: 'contact' }));
   });
