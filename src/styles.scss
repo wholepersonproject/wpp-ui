@@ -66,6 +66,21 @@ body {
   min-width: 20rem;
 }
 
+ang-header-shell {
+  // The bar is dark in both themes, so Material defaults inside it (icon buttons, state layers,
+  // focus outlines) must resolve to their dark-theme colors.
+  color-scheme: dark;
+
+  // The header shell's icon-color token only reaches its drawer menus, not the header's own icon buttons.
+  // TODO: Move this to `icon-button-color` in `labs.header-shell-overrides` when upgrading past @atlasng/labs 0.0.15
+  // (https://github.com/cns-iu/AtlasNG/pull/542). The component's own styles override this rule after that upgrade.
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-primary-fixed-dim),
+    )
+  );
+}
+
 ang-footer {
   @include ds.footer-overrides(
     (
