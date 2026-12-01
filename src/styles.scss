@@ -49,7 +49,8 @@ body {
       logo-color: red,
       container-color: map.get(theme.$primary-palette, 40),
       label-color: var(--mat-sys-primary-fixed),
-      icon-color: var(--mat-sys-primary-fixed-dim),
+      // Colors only the drawer icons, which sit on the theme's surface rather than the dark bar.
+      icon-color: var(--mat-sys-primary),
       divider-color: map.get(theme.$tertiary-palette, neutral-variant, 60),
       underline-color: var(--mat-sys-primary-fixed-dim),
     )
@@ -64,6 +65,26 @@ body {
   --ang-cookie-banner-spacing: 0px !important;
   margin: 0;
   min-width: 20rem;
+}
+
+ang-header-shell {
+  // The bar is dark in both themes, so Material defaults inside it (icon buttons, state layers,
+  // focus outlines) must resolve to their dark-theme colors.
+  color-scheme: dark;
+
+  // The header shell's icon-color and divider-color tokens don't reach the header's own icon buttons or divider.
+  // TODO: Map these through `labs.header-shell-overrides` once @atlasng/labs fixes
+  // https://github.com/cns-iu/AtlasNG/issues/568. The component's own styles override this rule after that upgrade.
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-primary-fixed-dim),
+    )
+  );
+  @include mat.divider-overrides(
+    (
+      color: map.get(theme.$tertiary-palette, neutral-variant, 60),
+    )
+  );
 }
 
 ang-footer {
