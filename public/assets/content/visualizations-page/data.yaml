@@ -127,17 +127,36 @@ content:
             numeric: true
 
   - type: section
-    tagline: Multimodal networks
-    anchor: multimodal-networks
+    tagline: Viziome
+    anchor: viziome
     level: 2
     content:
       - type: markdown
         data: |
-          Explore how major physiological systems connect to anatomical structures, functional
-          tissue units (FTUs), and resources across biological scales.
+          Viziome aids the review of WPP tables by presenting the tables visually as a complement to
+          WPP Table data in Google Sheets. It pulls data directly from the WPP Knowledge Graph and
+          supports the identification of relevant relationships between Effectors, Behaviors,
+          Processes, etc. and their direction of effect.
+      - type: button
+        text: Use app
+        route: https://cdn.wholepersonphysiome.org/viziome/
       - type: image
-        src: assets/content/visualizations-page/bimodal-network.png
-        alt: A bimodal network visualization showing how major physiological systems connect to anatomical structures and functional tissue units across biological scales. Large purple nodes label physiological systems such as Fluid/Osmotic balance, Acid-base regulation, Glucose homeostasis, Endocrine cross-talk, Immune regulation, Calcium homeostasis, and Blood pressure regulation. Smaller tan nodes label related functional tissue units and anatomical structures, with curved gray lines showing weighted connections between them.
+        src: assets/content/visualizations-page/viziome.png
+        alt: Screenshot of the Viziome user interface. A network graph links red effector nodes such as arteries, veins, and hepatocytes to blue behavior nodes and gray signal nodes such as insulin, glucagon, and cortisol, with colored edges showing increases, decreases, and transport routes. A legend sits at the lower left, and a right panel offers search, system checkboxes with Cardiovascular and Endocrine selected, function and highlight filters, and a spacing slider.
+
+  - type: section
+    tagline: HRA Computational Model Atlas
+    anchor: hra-computational-model-atlas
+    level: 2
+    content:
+      - type: markdown
+        data: |
+          This user interface lets users select one or more than 1000 anatomical structures to
+          explore relevant existing computational models on [BioModels](https://www.biomodels.org),
+          [Physiome](https://models.physiomeproject.org), and [PhysioNet](https://physionet.org).
+      - type: button
+        text: Use app
+        route: https://vivarium-collective.github.io/viva-human-atlas/workbench/studies/hra-atlas-browser/viz/atlas/index.html
 
   - type: section
     tagline: Multiscale Model Explorer
@@ -155,8 +174,8 @@ content:
         alt: Screenshot of the Multiscale Model Explorer user interface. A 3D body visualization appears in the center, showing male and female human figures with selected internal organs highlighted. The left panel includes filters for anatomical structures, cell types, and biomarkers, while the right panel shows experimental data, summary statistics, and tissue block metadata links.
 
   - type: section
-    tagline: Knowledge Graph visualization
-    anchor: knowledge-graph-visualization
+    tagline: Knowledge Graph Explorer
+    anchor: knowledge-graph-explorer
     level: 2
     content:
       - type: markdown
@@ -164,6 +183,9 @@ content:
           Examine how entities and relationships are organized within the Whole Person Physiome
           Knowledge Graph. Identify missing terms, inconsistencies, and opportunities to improve
           and harmonize WPP tables.
+      - type: button
+        text: Use app
+        route: https://kg.wholepersonphysiome.org/
       - type: image
         src: assets/content/visualizations-page/knowledge-graph-schema.png
         alt: Knowledge graph schema visualization for the Whole Person Physiome Knowledge Graph. A central Record node connects to fields such as ReferenceField, ClinicalMeasureField, FunctionField, InteractionField, EffectorField, and EffectorLocationField. These field nodes link to a Class node through source concept relationships, with additional loops showing ontology relationships such as subclass of, see also, consider, term replaced by, and mutually spatially disjoint with.
