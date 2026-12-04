@@ -1,0 +1,53 @@
+@use '@atlasng/design-system' as ds;
+
+wpp-kg-explorer-page {
+  display: block;
+  height: calc(100dvh - 3.5rem);
+
+  ang-kg-explorer-table-view {
+    height: 100%;
+  }
+
+  // Material enables drawer transitions on a timer, so after a slow first render the docked drawer would slide in on
+  // arrival. Transitions run only while Material animates a toggle.
+  // https://github.com/cns-iu/AtlasNG/issues/516
+  .ang-kg-explorer-table-view--container {
+    > .mat-drawer:not(.mat-drawer-animating),
+    &:not(:has(> .mat-drawer-animating)) > .mat-drawer-content {
+      transition: none;
+    }
+  }
+
+  // Keeps the footer below the fold even with few results. The 2rem is the footer's top margin.
+  ang-kg-explorer-table-panel {
+    container-type: size;
+  }
+
+  .ang-kg-explorer-table-panel--container {
+    min-height: calc(100cqb - 2rem);
+  }
+
+  ang-table {
+    @include ds.table-overrides(
+      (
+        header-text-color: var(--mat-sys-tertiary),
+        sort-indicator-color: var(--mat-sys-tertiary),
+        header-bottom-padding: 0.25rem,
+      )
+    );
+
+    .balanced-cell {
+      text-wrap: balance;
+    }
+
+    // Hugging columns can't wrap their header, so the label is narrowed to make it wrap.
+    // https://github.com/cns-iu/AtlasNG/issues/519
+    .two-line-header .ang-table--text-header-label {
+      width: min-content;
+
+      @include ds.breakpoint(1919px) {
+        width: auto;
+      }
+    }
+  }
+}
