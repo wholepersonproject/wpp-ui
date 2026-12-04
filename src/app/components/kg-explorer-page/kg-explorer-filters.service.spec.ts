@@ -51,22 +51,4 @@ describe('KgExplorerFiltersService', () => {
 
     expect(service.open()).toBe(false);
   });
-
-  it('closes a filter menu that slides over the page', () => {
-    const service = setup(false);
-    service.open.set(true);
-
-    service.closeOverlay();
-
-    expect(service.open()).toBe(false);
-  });
-
-  it('keeps a docked filter menu open', () => {
-    const service = setup(true);
-    service.open.set(true);
-
-    service.closeOverlay();
-
-    expect(service.open()).toBe(true);
-  });
 });

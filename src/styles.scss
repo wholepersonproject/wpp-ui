@@ -43,7 +43,7 @@ body {
       privacy-policy-color: var(--wpp-link-color),
     )
   );
-  @include labs.header-shell-overrides(
+  @include ds.header-shell-overrides(
     (
       logo-background-color: transparent,
       logo-color: red,
@@ -51,6 +51,7 @@ body {
       label-color: var(--mat-sys-primary-fixed),
       // Colors only the drawer icons, which sit on the theme's surface rather than the dark bar.
       icon-color: var(--mat-sys-primary),
+      icon-button-color: var(--mat-sys-primary-fixed-dim),
       divider-color: map.get(theme.$tertiary-palette, neutral-variant, 60),
       underline-color: var(--mat-sys-primary-fixed-dim),
     )
@@ -71,20 +72,6 @@ ang-header-shell {
   // The bar is dark in both themes, so Material defaults inside it (icon buttons, state layers,
   // focus outlines) must resolve to their dark-theme colors.
   color-scheme: dark;
-
-  // The header shell's icon-color and divider-color tokens don't reach the header's own icon buttons or divider.
-  // TODO: Map these through `labs.header-shell-overrides` once @atlasng/labs fixes
-  // https://github.com/cns-iu/AtlasNG/issues/568. The component's own styles override this rule after that upgrade.
-  @include mat.icon-button-overrides(
-    (
-      icon-color: var(--mat-sys-primary-fixed-dim),
-    )
-  );
-  @include mat.divider-overrides(
-    (
-      color: map.get(theme.$tertiary-palette, neutral-variant, 60),
-    )
-  );
 }
 
 ang-footer {
@@ -104,31 +91,6 @@ ang-footer {
       text-label-text-color: var(--mat-sys-tertiary-fixed),
     )
   );
-}
-
-// The chip tray's leave animation outlasts the full-screen search list's, which keeps the list in the page
-// long enough to replay its open animation after Done.
-// https://github.com/cns-iu/AtlasNG/issues/503
-.ang-multi-select-filter--panel-leave .ang-multi-select-filter--chip-tray-leave {
-  animation: none;
-}
-
-// A truncated search list label otherwise runs into its count.
-// https://github.com/cns-iu/AtlasNG/issues/508
-.ang-search-list--label-count {
-  column-gap: 0.5rem;
-}
-
-// Material lets button labels wrap.
-// https://github.com/cns-iu/AtlasNG/issues/512
-.mat-mdc-button-base {
-  white-space: nowrap;
-}
-
-// Two cookie banner buttons share a row from 440px wide, even when a label doesn't fit.
-// https://github.com/cns-iu/AtlasNG/issues/511
-ang-cookie-banner.ang-cookie-banner .ang-cookie-banner--action {
-  min-width: max-content;
 }
 
 // Every text hyperlink shares one underline and matches the weight of its surrounding text.
@@ -195,28 +157,9 @@ markdown {
 
 mat-drawer-content {
   --mat-sidenav-content-text-color: var(--mat-sys-on-surface-variant);
-  height: calc(100dvh - 3.5rem) !important;
 }
 
 ang-navigation-menu {
-  // AtlasNG's flat menu API does not expose a divider or item class hook, so set off
-  // the last item (Contact us) structurally rather than by its URL.
-  // TODO: Use a menu divider once @atlasng/labs supports one (https://github.com/cns-iu/AtlasNG/issues/237).
-  .ang-navigation-menu-link:last-child {
-    position: relative;
-    margin-top: 1rem;
-
-    &::before {
-      position: absolute;
-      top: -0.625rem;
-      right: 0;
-      left: 0;
-      border-top: 1px solid var(--mat-sys-outline);
-      content: '';
-      pointer-events: none;
-    }
-  }
-
   .ang-navigation-menu-social {
     width: 100%;
     gap: 0.5rem;
@@ -239,9 +182,12 @@ ang-providers-list {
   }
 
   // This token also colors empty-state text, so map it on provider links only.
-  // TODO: Use `labs.cookie-modal-overrides` once @atlasng/labs defines it (https://github.com/cns-iu/AtlasNG/issues/160).
   .ang-provider-list--link {
-    --ang-ang-cookie-modal-description-color: var(--wpp-link-color);
+    @include labs.cookie-modal-overrides(
+      (
+        description-color: var(--wpp-link-color),
+      )
+    );
   }
 }
 

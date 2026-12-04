@@ -1,10 +1,11 @@
-import type { HeaderShellNavigationItem } from '@atlasng/labs/header-shell';
+import type { HeaderShellNavigationItem } from '@atlasng/design-system/header-shell';
 
 /** Link to the contact section of the about page */
 const CONTACT_ITEM = {
   id: 'contact',
   label: 'Contact us',
   link: { command: '/about', fragment: 'contact-us' },
+  divider: true,
 } satisfies HeaderShellNavigationItem;
 
 /** Pages linked from the header and the left drawer */

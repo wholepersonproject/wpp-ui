@@ -5,11 +5,10 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterModule } from '@angular/router';
-import { EventScope, TrackClick } from '@atlasng/analytics';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
 import { AnyLink } from '@atlasng/common';
 import { CookieBanner, CookieBannerPrivacyPolicy } from '@atlasng/design-system/cookie-banner';
-import { Footer, FooterLogo } from '@atlasng/design-system/footer';
+import { Footer } from '@atlasng/design-system/footer';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { CookieModal, CookieModalData } from '@atlasng/labs/cookie-modal';
 import {
@@ -17,9 +16,8 @@ import {
   HeaderShellAction,
   HeaderShellNavigationItem,
   NavigationContainer,
-} from '@atlasng/labs/header-shell';
+} from '@atlasng/design-system/header-shell';
 import { KgExplorerFiltersService } from './components/kg-explorer-page/kg-explorer-filters.service';
-import { closeDrawers, closeDrawersOnNavigation } from './close-drawers-on-navigation';
 import { APP_MENU_ITEMS, createLocalNavigationItems, PRIMARY_NAVIGATION_ITEMS } from './navigation';
 import { PageFooterService } from './page-footer.service';
 
@@ -31,9 +29,7 @@ import { PageFooterService } from './page-footer.service';
     AnyLink,
     CookieBanner,
     CookieBannerPrivacyPolicy,
-    EventScope,
     Footer,
-    FooterLogo,
     HeaderShell,
     HeaderShellAction,
     MatButtonModule,
@@ -42,7 +38,6 @@ import { PageFooterService } from './page-footer.service';
     NavigationContainer,
     NgTemplateOutlet,
     TextLink,
-    TrackClick,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -57,10 +52,8 @@ export class App {
   /** Open cookie preferences dialog, if any */
   private ref?: MatDialogRef<CookieModal>;
 
-  /** Filter menu of the knowledge graph explorer table view, closed when a navigation drawer is toggled over it */
+  /** Filter menu of the knowledge graph explorer table view, toggled from the header */
   protected readonly kgExplorerFilters = inject(KgExplorerFiltersService);
-  /** Navigation drawers, closed after each navigation and when the filter menu is toggled */
-  private readonly navigationContainer = viewChild(NavigationContainer);
   /** Footer placement, moved into pages that scroll inside their own scroll area */
   protected readonly pageFooter = inject(PageFooterService);
   /** Footer template, rendered by the shell or by the displayed page */
@@ -89,9 +82,8 @@ export class App {
   /** Logo matching the current color scheme */
   readonly headerLogo = computed(() => (this.currentTheme() === 'dark' ? 'wpp-header-dark.svg' : 'wpp-header.svg'));
 
-  /** Closes the drawers after navigation, shares the footer with pages, and follows the system color scheme */
+  /** Shares the footer with pages and follows the system color scheme */
   constructor() {
-    closeDrawersOnNavigation(this.navigationContainer);
     effect(() => this.pageFooter.template.set(this.footer()));
 
     this.currentTheme.set(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -99,16 +91,6 @@ export class App {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
       this.currentTheme.set(event.matches ? 'dark' : 'light');
     });
-  }
-
-  /**
-   * Toggles the knowledge graph explorer's filter menu and closes the navigation drawers
-   *
-   * @see https://github.com/cns-iu/AtlasNG/issues/529
-   */
-  toggleKgExplorerFilters(): void {
-    this.kgExplorerFilters.toggle();
-    closeDrawers(this.navigationContainer());
   }
 
   /** Navigates to the privacy policy page */
