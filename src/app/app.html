@@ -32,20 +32,10 @@
   <main class="page-content">
     <router-outlet />
   </main>
-  @if (!pageFooter.inPage()) {
-    <ng-container [ngTemplateOutlet]="footer" />
+  @if (!hideFooter()) {
+    <wpp-site-footer />
   }
 </ang-navigation-container>
-
-<ng-template #footer>
-  <ang-footer
-    organization="Whole Person Physiome"
-    logoSrc="wpp-footer.svg"
-    [socials]="socialMediaIds()"
-    (privacyPolicyClick)="openPrivacyPolicy()"
-    (privacyPreferencesClick)="openPrivacyPreferences()"
-  />
-</ng-template>
 
 @if (!preferencesSet()) {
   <ang-cookie-banner

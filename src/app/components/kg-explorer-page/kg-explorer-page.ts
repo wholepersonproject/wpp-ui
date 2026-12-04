@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { SortPropDir } from '@atlasng/design-system/table';
@@ -14,7 +13,7 @@ import {
   KgExplorerTableViewConfig,
 } from '@atlasng/kg-explorer';
 import { FileDownloadService } from '../../file-download.service';
-import { PageFooterService } from '../../page-footer.service';
+import { SiteFooter } from '../site-footer/site-footer';
 import { KgDataService } from './kg-data.service';
 import { getKgFileName, getKgFileUrl, KG_GRAPH_FORMATS, KgFileFormat } from './kg-digital-objects';
 import { KgDownloadCellDefinition } from './kg-download-cell';
@@ -53,7 +52,7 @@ const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
 /** Knowledge graph explorer table view of the WPP digital objects */
 @Component({
   selector: 'wpp-kg-explorer-page',
-  imports: [KgExplorerTableView, NgTemplateOutlet],
+  imports: [KgExplorerTableView, SiteFooter],
   templateUrl: './kg-explorer-page.html',
   styleUrl: './kg-explorer-page.scss',
   encapsulation: ViewEncapsulation.None,
@@ -61,9 +60,6 @@ const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
 export class KgExplorerPage {
   /** Filter menu state, toggled from the app header */
   protected readonly filtersMenu = inject(KgExplorerFiltersService);
-
-  /** App footer, rendered at the end of the table view's scroll area */
-  protected readonly pageFooter = inject(PageFooterService);
 
   /** Saves the digital objects' files */
   private readonly fileDownload = inject(FileDownloadService);
@@ -127,16 +123,14 @@ export class KgExplorerPage {
   };
 
   /**
-   * Shows the header's filter toggle and moves the footer into the table view while it is displayed. The filter menu
-   * starts open when docked, so it doesn't slide in on arrival.
+   * Shows the header's filter toggle while the table view is displayed. The filter menu starts open when docked, so it
+   * doesn't slide in on arrival.
    */
   constructor() {
     this.filtersMenu.available.set(true);
     this.filtersMenu.reset();
-    this.pageFooter.inPage.set(true);
     inject(DestroyRef).onDestroy(() => {
       this.filtersMenu.available.set(false);
-      this.pageFooter.inPage.set(false);
     });
   }
 

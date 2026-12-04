@@ -63,3 +63,6 @@ export function createLocalNavigationItems(
 ): HeaderShellNavigationItem[] {
   return [...navigationItems, { ...CONTACT_ITEM, icon: 'mail' }];
 }
+
+/** Social media buttons shown in the drawers and footer */
+export const SOCIAL_MEDIA_IDS: readonly string[] = ['youtube', 'github', 'bluesky', 'x'];

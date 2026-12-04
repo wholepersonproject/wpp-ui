@@ -1,25 +1,37 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, model, signal, TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, model, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
 import { AnyLink } from '@atlasng/common';
 import { CookieBanner, CookieBannerPrivacyPolicy } from '@atlasng/design-system/cookie-banner';
-import { Footer } from '@atlasng/design-system/footer';
 import { TextLink } from '@atlasng/design-system/links/text-link';
-import { CookieModal, CookieModalData } from '@atlasng/labs/cookie-modal';
 import {
   HeaderShell,
   HeaderShellAction,
   HeaderShellNavigationItem,
   NavigationContainer,
 } from '@atlasng/design-system/header-shell';
+import { filter, map } from 'rxjs';
 import { KgExplorerFiltersService } from './components/kg-explorer-page/kg-explorer-filters.service';
-import { APP_MENU_ITEMS, createLocalNavigationItems, PRIMARY_NAVIGATION_ITEMS } from './navigation';
-import { PageFooterService } from './page-footer.service';
+import { SiteFooter } from './components/site-footer/site-footer';
+import { APP_MENU_ITEMS, createLocalNavigationItems, PRIMARY_NAVIGATION_ITEMS, SOCIAL_MEDIA_IDS } from './navigation';
+import { injectOpenPrivacyPreferences } from './privacy-preferences';
+
+/**
+ * Whether the deepest active route hides the footer, set with `hideFooter: true` in its route data
+ *
+ * @param route Root of the router state
+ * @returns `true` when the displayed page has no footer
+ */
+function isFooterHidden(route: ActivatedRouteSnapshot): boolean {
+  while (route.firstChild) {
+    route = route.firstChild;
+  }
+  return route.data['hideFooter'] === true;
+}
 
 /** Root shell of the website: header, navigation drawers, routed page, footer, and cookie consent */
 @Component({
@@ -29,35 +41,34 @@ import { PageFooterService } from './page-footer.service';
     AnyLink,
     CookieBanner,
     CookieBannerPrivacyPolicy,
-    Footer,
     HeaderShell,
     HeaderShellAction,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
     NavigationContainer,
-    NgTemplateOutlet,
+    SiteFooter,
     TextLink,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  /** Opens the cookie preferences dialog */
-  private readonly dialog = inject(MatDialog);
-  /** Navigates to the privacy policy */
+  /** Reports the displayed route */
   private readonly router = inject(Router);
   /** Stores the user's analytics and cookie permissions */
   private readonly permissionsManager = inject(AnalyticsPermissionsManager);
-  /** Open cookie preferences dialog, if any */
-  private ref?: MatDialogRef<CookieModal>;
 
   /** Filter menu of the knowledge graph explorer table view, toggled from the header */
   protected readonly kgExplorerFilters = inject(KgExplorerFiltersService);
-  /** Footer placement, moved into pages that scroll inside their own scroll area */
-  protected readonly pageFooter = inject(PageFooterService);
-  /** Footer template, rendered by the shell or by the displayed page */
-  private readonly footer = viewChild.required<TemplateRef<unknown>>('footer');
+  /** Whether the displayed page hides the shell's footer */
+  protected readonly hideFooter = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => isFooterHidden(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: false },
+  );
 
   /** Whether the user has already chosen cookie preferences; hides the cookie banner */
   readonly preferencesSet = signal(this.permissionsManager.syncFromStorage());
@@ -73,54 +84,11 @@ export class App {
   /** Apps and links in the right drawer */
   readonly appMenuItems = model<HeaderShellNavigationItem[]>([...APP_MENU_ITEMS]);
 
-  /** Social media buttons shown in the drawers and footer */
-  readonly socialMediaIds = model<string[]>(['youtube', 'github', 'bluesky', 'x']);
+  /** Social media buttons shown in the drawers */
+  readonly socialMediaIds = model<string[]>([...SOCIAL_MEDIA_IDS]);
 
-  /** Color scheme the user's system prefers */
-  readonly currentTheme = model<'light' | 'dark'>();
-
-  /** Logo matching the current color scheme */
-  readonly headerLogo = computed(() => (this.currentTheme() === 'dark' ? 'wpp-header-dark.svg' : 'wpp-header.svg'));
-
-  /** Shares the footer with pages and follows the system color scheme */
-  constructor() {
-    effect(() => this.pageFooter.template.set(this.footer()));
-
-    this.currentTheme.set(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-      this.currentTheme.set(event.matches ? 'dark' : 'light');
-    });
-  }
-
-  /** Navigates to the privacy policy page */
-  openPrivacyPolicy(): void {
-    void this.router.navigate(['/privacy-policy']);
-  }
-
-  /** Opens the cookie preferences dialog and saves the permissions the user picks */
-  openPrivacyPreferences(): void {
-    this.ref = this.dialog.open(CookieModal, {
-      data: {
-        logoSrc: this.headerLogo(),
-        permissions: this.permissionsManager.permissions(),
-        providers: {
-          marketing: [
-            {
-              label: 'YouTube',
-              href: 'https://policies.google.com/privacy',
-            },
-          ],
-        },
-      } satisfies CookieModalData,
-    });
-
-    this.ref.afterClosed().subscribe((value) => {
-      if (value) {
-        this.permissionsManager.setPermissions(value);
-      }
-    });
-  }
+  /** Opens the cookie preferences dialog from the cookie banner */
+  protected readonly openPrivacyPreferences = injectOpenPrivacyPreferences();
 
   /** Grants every cookie category */
   allowAllCookies(): void {
