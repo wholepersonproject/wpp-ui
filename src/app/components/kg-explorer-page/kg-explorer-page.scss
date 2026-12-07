@@ -19,6 +19,7 @@ wpp-kg-explorer-page {
   }
 
   // Keeps the footer below the fold even with few results. The 2rem is the footer's top margin.
+  // https://github.com/cns-iu/AtlasNG/issues/411
   ang-kg-explorer-table-panel {
     container-type: size;
   }

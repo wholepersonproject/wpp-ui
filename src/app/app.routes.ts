@@ -77,6 +77,8 @@ export const appRoutes: Route[] = [
     path: 'kg-explorer',
     component: KgExplorerPage,
     // The table view scrolls inside its own scroll area, so the page renders the footer at the end of it.
+    // TODO(cns-iu/AtlasNG#411): show the shell footer and drop the projected one once the page scrolls with the
+    // browser's scrollbar
     data: { hideFooter: true },
     resolve: {
       data: () => inject(KgDataService).explorerItems$,
