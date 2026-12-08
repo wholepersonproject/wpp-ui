@@ -1,5 +1,12 @@
+@use '@angular/material' as mat;
+@use '@atlasng/design-system/sass/internal/token-utils';
+
 :host {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+ang-header-shell {
+  --mat-divider-color: var(--mat-sys-outline);
 }

@@ -1,0 +1,41 @@
+@use '@atlasng/design-system' as ds;
+
+wpp-kg-explorer-page {
+  display: block;
+  height: calc(100dvh - 3.5rem);
+
+  ang-kg-explorer-table-view {
+    height: 100%;
+  }
+
+  // Material turns on drawer transitions 200ms after creation, so after a slow first render the docked
+  // drawer's content margin animates in. Transitions run only while Material animates a toggle.
+  .ang-kg-explorer-table-view--container {
+    > .mat-drawer:not(.mat-drawer-animating),
+    &:not(:has(> .mat-drawer-animating)) > .mat-drawer-content {
+      transition: none;
+    }
+  }
+
+  ang-kg-explorer-table-panel {
+    container-type: size;
+  }
+
+  .ang-kg-explorer-table-panel--container {
+    min-height: calc(100cqb - 2rem);
+  }
+
+  ang-table {
+    @include ds.table-overrides(
+      (
+        header-text-color: var(--mat-sys-tertiary),
+        sort-indicator-color: var(--mat-sys-tertiary),
+        header-bottom-padding: 0.25rem,
+      )
+    );
+
+    .balanced-cell {
+      text-wrap: balance;
+    }
+  }
+}

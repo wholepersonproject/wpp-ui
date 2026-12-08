@@ -8,8 +8,6 @@ import { Injectable, inject } from '@angular/core';
  * default scroller never resets, anchors, or restores the page on navigation.
  * Providing this class lets `withInMemoryScrolling` drive the drawer instead.
  * Falls back to the window when the drawer is not rendered.
- *
- * @see https://github.com/wholepersonproject/wpp-ui/issues/61
  */
 @Injectable()
 export class DrawerViewportScroller extends ViewportScroller {
