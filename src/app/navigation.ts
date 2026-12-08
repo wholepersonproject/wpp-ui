@@ -26,12 +26,20 @@ export const PRIMARY_NAVIGATION_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'events', label: 'Events', link: '/events', icon: 'event' },
 ];
 
+/** Apps in the same order as their sections on the Visualizations page */
 export const APP_MENU_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'home', label: 'Home', link: '/' },
   {
-    id: 'kg-explorer',
-    label: 'Knowledge Graph Explorer',
-    link: 'https://kg.wholepersonphysiome.org',
+    id: 'viziome',
+    label: 'Viziome',
+    link: 'https://cdn.wholepersonphysiome.org/viziome/',
+    external: true,
+  },
+  {
+    id: 'hra-computational-model-atlas',
+    label: 'HRA Computational Model Atlas',
+    link: 'https://vivarium-collective.github.io/viva-human-atlas/workbench/studies/hra-atlas-browser/viz/atlas/index.html',
+    external: true,
   },
   {
     id: 'multiscale-model-explorer',
@@ -40,10 +48,9 @@ export const APP_MENU_ITEMS: readonly HeaderShellNavigationItem[] = [
     external: true,
   },
   {
-    id: 'viziome',
-    label: 'Viziome',
-    link: 'https://cdn.wholepersonphysiome.org/viziome/',
-    external: true,
+    id: 'kg-explorer',
+    label: 'Knowledge Graph Explorer',
+    link: 'https://kg.wholepersonphysiome.org',
   },
   CONTACT_ITEM,
 ];
