@@ -138,15 +138,11 @@
 }
 
 ang-grid-container {
-  gap: 3rem;
+  $gap: 3rem;
 
-  @media (min-width: 32rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (min-width: 50rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  gap: $gap;
+  // Columns span at least a third of the row, so it holds three at most
+  grid-template-columns: repeat(auto-fit, minmax(max(17rem, calc((100% - 2 * #{$gap}) / 3)), 1fr));
 }
 
 ang-basic-profile-card {
