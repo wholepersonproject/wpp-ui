@@ -7,7 +7,45 @@
   "sourceRoot": "./src",
   "tags": [],
   "targets": {
+    "last-modified-dates": {
+      "executor": "@atlasng/nx-plugin:last-modified-dates",
+      "cache": false,
+      "options": {
+        "outputFile": "public/last-modified.json",
+        "pages": [
+          {
+            "route": "/about",
+            "source": "public/assets/content/about-page/**"
+          },
+          {
+            "route": "/data",
+            "source": "public/assets/content/data-page/**"
+          },
+          {
+            "route": "/events",
+            "source": "public/assets/content/events-page/**"
+          },
+          {
+            "route": "/models",
+            "source": "public/assets/content/models-page/**"
+          },
+          {
+            "route": "/privacy-policy",
+            "source": "public/assets/content/privacy-policy-page/**"
+          },
+          {
+            "route": "/resources",
+            "source": "public/assets/content/resources-page/**"
+          },
+          {
+            "route": "/visualizations",
+            "source": "public/assets/content/visualizations-page/**"
+          }
+        ]
+      }
+    },
     "build": {
+      "dependsOn": ["last-modified-dates", "^build"],
       "executor": "@nx/angular:application",
       "options": {
         "baseHref": "/",
@@ -36,7 +74,9 @@
         }
       }
     },
-    "serve": {},
+    "serve": {
+      "dependsOn": ["last-modified-dates"]
+    },
     "serve-static": {},
     "test": {
       "options": {

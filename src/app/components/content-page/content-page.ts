@@ -1,5 +1,5 @@
 import { coerceArray } from '@angular/cdk/coercion';
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
@@ -7,6 +7,7 @@ import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
 import { Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { BasicProfileCard } from '@atlasng/design-system/cards/basic-profile-card';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
+import { LastModified, LastModifiedDates } from '@atlasng/design-system/content/last-modified';
 import { Notice, NoticeVariant } from '@atlasng/design-system/indicators/notice';
 import { YouTubePlayer, YouTubePlayerEnableRequest } from '@atlasng/design-system/youtube-player';
 import { GridContainer } from '@atlasng/labs/grid-container';
@@ -14,6 +15,7 @@ import { MarkdownModule } from 'ngx-markdown';
 import { Visualization } from '../visualization/visualization';
 import { ActiveSectionService } from './active-section-service';
 import { ContentCardGrid, ContentCardGridContent } from './content-card-grid/content-card-grid';
+import { DataLastModifiedService, latestDate } from './data-last-modified-service';
 import { DataTable } from './data-table/data-table';
 import { EmailContact, EmailContactContent } from './email-contact/email-contact';
 import { TableContent, TableService } from './table-service';
@@ -118,6 +120,7 @@ interface ContentPageData {
     BasicProfileCard,
     ContentCardGrid,
     EmailContact,
+    LastModified,
   ],
   templateUrl: './content-page.html',
   styleUrl: './content-page.scss',
@@ -130,6 +133,8 @@ export class ContentPage {
   readonly activeSectionService = inject(ActiveSectionService);
   readonly tableService = inject(TableService);
   private readonly permissionsManager = inject(AnalyticsPermissionsManager);
+  private readonly lastModifiedDates = inject(LastModifiedDates);
+  private readonly dataLastModified = inject(DataLastModifiedService);
 
   /** Content data */
   protected readonly content = computed(() => coerceArray(this.data().content));
@@ -137,12 +142,26 @@ export class ContentPage {
   /** All nested sections flattened into a single list */
   protected readonly flattenedSections = computed(() => this.flattenSectionContent(this.content()));
 
+  /** When the external data behind the page's tables and charts last changed */
+  private readonly dataLastModifiedDate = resource({
+    params: () => ({
+      tableUrls: this.collectContent(this.content(), 'table').map((table) => table.url),
+      visualizationUrls: this.collectContent(this.content(), 'visualization').map((visualization) => visualization.url),
+    }),
+    loader: ({ params }) => this.dataLastModified.getLatest(params),
+  });
+
+  /** When the page or its data last changed, whichever is later */
+  protected readonly lastModifiedDate = computed(() =>
+    latestDate([this.lastModifiedDates.current(), this.dataLastModifiedDate.value()]),
+  );
+
   constructor() {
     effect(() => {
       this.activeSectionService.initialize();
       this.activeSectionService.setSections(this.flattenedSections());
 
-      for (const tableContent of this.flattenTableContent(this.content())) {
+      for (const tableContent of this.collectContent(this.content(), 'table')) {
         void this.tableService.generateTableRows(tableContent);
       }
     });
@@ -169,20 +188,26 @@ export class ContentPage {
     );
   }
 
-  private flattenTableContent(content: Content[]): TableContent[] {
-    const tables: TableContent[] = [];
+  /**
+   * Collects the content blocks of one type, including those nested in sections.
+   *
+   * @param content Content to search
+   * @param type Block type to collect
+   * @returns The matching blocks, in page order
+   */
+  private collectContent<T extends Content['type']>(content: Content[], type: T): Extract<Content, { type: T }>[] {
+    const items: Extract<Content, { type: T }>[] = [];
 
     for (const item of content) {
-      if (item.type === 'table') {
-        tables.push(item);
-        continue;
+      if (item.type === type) {
+        items.push(item as Extract<Content, { type: T }>);
       }
 
       if (item.type === 'section') {
-        tables.push(...this.flattenTableContent(item.content));
+        items.push(...this.collectContent(item.content, type));
       }
     }
 
-    return tables;
+    return items;
   }
 }

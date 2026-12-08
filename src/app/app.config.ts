@@ -12,6 +12,7 @@ import {
 import { provideMarkdown } from 'ngx-markdown';
 import { appRoutes } from './app.routes';
 import { DrawerViewportScroller } from './drawer-viewport-scroller';
+import { provideLastModifiedDates } from './last-modified-dates';
 import { PageTitleStrategy } from './page-title-strategy';
 
 // Social media button definitions for the application
@@ -64,5 +65,6 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideLinkHandler(withRouterHandler()),
+    provideLastModifiedDates(),
   ],
 };
