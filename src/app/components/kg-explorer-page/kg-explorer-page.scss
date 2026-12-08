@@ -8,8 +8,15 @@ wpp-kg-explorer-page {
     height: 100%;
   }
 
-  // Keeps the footer below the fold even with few results. The 2rem is the footer's top margin.
-  // https://github.com/cns-iu/AtlasNG/issues/411
+  // Material turns on drawer transitions 200ms after creation, so after a slow first render the docked
+  // drawer's content margin animates in. Transitions run only while Material animates a toggle.
+  .ang-kg-explorer-table-view--container {
+    > .mat-drawer:not(.mat-drawer-animating),
+    &:not(:has(> .mat-drawer-animating)) > .mat-drawer-content {
+      transition: none;
+    }
+  }
+
   ang-kg-explorer-table-panel {
     container-type: size;
   }
