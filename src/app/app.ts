@@ -7,6 +7,7 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterModule } from '@an
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
 import { AnyLink } from '@atlasng/common';
 import { CookieBanner, CookieBannerPrivacyPolicy } from '@atlasng/design-system/cookie-banner';
+import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import {
   HeaderShell,
@@ -48,6 +49,7 @@ function isFooterHidden(route: ActivatedRouteSnapshot): boolean {
     MatTooltipModule,
     NavigationContainer,
     SiteFooter,
+    SkipLinkTarget,
     TextLink,
   ],
   templateUrl: './app.html',
