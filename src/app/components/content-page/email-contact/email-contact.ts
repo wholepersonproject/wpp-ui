@@ -28,7 +28,10 @@ export class EmailContact {
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);
 
-  /** Copies the configured email and confirms the action when it succeeds. */
+  /**
+   * Copies the configured email and confirms the action when it succeeds. The snackbar opens below the app header,
+   * which AtlasNG places with the `ang-snackbar--top-panel` class.
+   */
   protected copyEmail(): void {
     if (!this.clipboard.copy(this.content().email)) {
       return;
@@ -39,7 +42,7 @@ export class EmailContact {
       data: { message: this.content().copiedMessage },
       duration: 3000,
       horizontalPosition: 'center',
-      panelClass: 'wpp-email-copied-snackbar',
+      panelClass: ['wpp-email-copied-snackbar', 'ang-snackbar--top-panel'],
       politeness: 'polite',
       verticalPosition: 'top',
     });

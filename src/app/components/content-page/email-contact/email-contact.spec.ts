@@ -66,7 +66,7 @@ describe('EmailContact', () => {
       data: { message: content.copiedMessage },
       duration: 3000,
       horizontalPosition: 'center',
-      panelClass: 'wpp-email-copied-snackbar',
+      panelClass: ['wpp-email-copied-snackbar', 'ang-snackbar--top-panel'],
       politeness: 'polite',
       verticalPosition: 'top',
     });

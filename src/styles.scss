@@ -21,6 +21,7 @@
     ),
     $overrides: map.merge(theme.$typography-overrides, theme.$shape-overrides)
   );
+  @include ds.prominent-weights(theme.$typography-overrides);
 
   @each $name, $palette in theme.$ext-palettes {
     @include ds.ext-level-colors($name, $palette, color-scheme);
