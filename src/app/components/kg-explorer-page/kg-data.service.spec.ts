@@ -44,14 +44,8 @@ describe('KgDataService', () => {
     http.expectOne(`${SCHEMA}/latest/metadata.json`).flush('Not found', { status: 404, statusText: 'Not Found' });
 
     const byId = await files;
-    expect(byId.get(URINARY)?.map(({ label }) => label)).toEqual(['CSV', 'Turtle']);
-    expect(byId.get(SCHEMA)?.map(({ label }) => label)).toEqual([
-      'JSON',
-      'JSON-LD',
-      'N-Quads',
-      'N-Triples',
-      'RDF/XML',
-      'Turtle',
-    ]);
+    const labels = (id: string) => byId.get(id)?.map((group) => group.map(({ label }) => label));
+    expect(labels(URINARY)).toEqual([['CSV'], ['Turtle']]);
+    expect(labels(SCHEMA)).toEqual([[], ['JSON', 'JSON-LD', 'N-Quads', 'N-Triples', 'RDF/XML', 'Turtle']]);
   });
 });

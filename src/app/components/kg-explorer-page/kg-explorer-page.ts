@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, input, signal, ViewEncapsulation } from 
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { SortPropDir } from '@atlasng/design-system/table';
 import {
+  KgExplorerDownloadCellDefinition,
   KgExplorerDownloadHeaderCellDefinition,
   KgExplorerFilter,
   kgExplorerChipColumn,
@@ -16,7 +17,6 @@ import { FileDownloadService } from '../../file-download.service';
 import { SiteFooter } from '../site-footer/site-footer';
 import { KgDataService } from './kg-data.service';
 import { getKgFileName, getKgFileUrl, KG_GRAPH_FORMATS, KgFileFormat } from './kg-digital-objects';
-import { KgDownloadCellDefinition } from './kg-download-cell';
 import { KG_EXPLORER_FILTERS_DOCK_BREAKPOINT, KgExplorerFiltersService } from './kg-explorer-filters.service';
 import { KgExplorerItem } from './kg-terms';
 
@@ -31,9 +31,6 @@ import { KgExplorerItem } from './kg-terms';
 function specWidth(minWidth: number, maxWidth: number) {
   return { fitContent: false, minWidth, maxWidth, flexGrow: 1 };
 }
-
-/** Wraps a hugging column's header to two lines on screens narrower than 1919px */
-const TWO_LINE_HEADER = { headerClass: 'two-line-header' };
 
 /** Filter menu definitions, with the titles of their full-screen dialogs below 960px */
 const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
@@ -72,8 +69,8 @@ export class KgExplorerPage {
 
   /**
    * Table columns, created once so cell templates stay cached. Text columns grow to the design's maximum widths,
-   * and their minimums keep each header to two lines at most. Number and date columns hug their header, which wraps
-   * to two lines below 1919px. The minimums fit the table beside the docked filter drawer on 1366px screens.
+   * and their minimums keep each header to two lines at most. Number and date columns hug their widest cell, and their
+   * headers wrap to that width. The minimums fit the table beside the docked filter drawer on 1366px screens.
    * The download column lists the graph formats until each digital object's files load.
    */
   readonly columns = [
@@ -84,7 +81,7 @@ export class KgExplorerPage {
       flexGrow: 0,
       sortable: false,
       headerTemplate: KgExplorerDownloadHeaderCellDefinition,
-      cellTemplate: KgDownloadCellDefinition,
+      cellTemplate: KgExplorerDownloadCellDefinition,
       cellConfig: {
         labelProp: 'title',
         formats: (row: KgExplorerItem) => this.files()?.get(row.id) ?? KG_GRAPH_FORMATS,
@@ -102,9 +99,9 @@ export class KgExplorerPage {
     ),
     kgExplorerTextColumn<KgExplorerItem>('Digital object types', 'type', specWidth(136, 192)),
     kgExplorerChipColumn<KgExplorerItem>('Organs', 'organLabels', specWidth(272, 500)),
-    kgExplorerNumberColumn<KgExplorerItem>('#Cell types', 'cellCount', TWO_LINE_HEADER),
-    kgExplorerNumberColumn<KgExplorerItem>('#Biomarker types', 'biomarkerCount', TWO_LINE_HEADER),
-    kgExplorerDateColumn<KgExplorerItem>('Last published', 'lastUpdated', TWO_LINE_HEADER),
+    kgExplorerNumberColumn<KgExplorerItem>('#Cell types', 'cellCount'),
+    kgExplorerNumberColumn<KgExplorerItem>('#Biomarker types', 'biomarkerCount'),
+    kgExplorerDateColumn<KgExplorerItem>('Last published', 'lastUpdated'),
   ];
 
   /** Column sorts, sorted by digital object title by default */
@@ -123,14 +120,14 @@ export class KgExplorerPage {
   };
 
   /**
-   * Shows the header's filter toggle while the table view is displayed. The filter menu starts open when docked, so it
-   * doesn't slide in on arrival.
+   * Shows the header's filter toggle while the table view is displayed. The table view opens the filter menu when it
+   * starts docked, so the menu starts closed and an overlay menu left open doesn't return with the page.
    */
   constructor() {
     this.filtersMenu.available.set(true);
-    this.filtersMenu.reset();
     inject(DestroyRef).onDestroy(() => {
       this.filtersMenu.available.set(false);
+      this.filtersMenu.open.set(false);
     });
   }
 

@@ -43,7 +43,7 @@ export class KgDataService {
    * Files of every digital object by IRI, read from each one's latest metadata. A digital object whose metadata
    * fails to load lists the graph formats.
    */
-  readonly files$: Observable<Map<string, KgFileFormat[]>> = this.digitalObjects$.pipe(
+  readonly files$: Observable<Map<string, KgFileFormat[][]>> = this.digitalObjects$.pipe(
     switchMap((items) =>
       forkJoin(
         items.map((item) =>

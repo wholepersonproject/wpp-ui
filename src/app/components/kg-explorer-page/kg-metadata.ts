@@ -186,12 +186,6 @@ function distributionFiles(value: unknown, version: string): KgFileFormat[] {
   });
 }
 
-/** Lists CSV first, as the source of the WPP tables, then the other files alphabetically */
-function compareFiles(a: KgFileFormat, b: KgFileFormat): number {
-  const csvFirst = Number(b.label === CSV_FILE_FORMAT.label) - Number(a.label === CSV_FILE_FORMAT.label);
-  return csvFirst || a.label.localeCompare(b.label);
-}
-
 /**
  * Lists the graph and source data files of a digital object. A format both include, such as a schema's JSON,
  * is labeled as graph data or raw data. Without graph distributions, the published graph formats are listed.
@@ -199,9 +193,10 @@ function compareFiles(a: KgFileFormat, b: KgFileFormat): number {
  * @param metadata Graph metadata (`metadata.json`)
  * @param source Source data metadata (`was_derived_from`)
  * @param version Version of the metadata
- * @returns The files, CSV first and the rest alphabetically
+ * @returns The source CSV, as the source of the WPP tables, then the other files alphabetically. Empty groups are not
+ *   shown.
  */
-function kgFiles(metadata: JsonRecord, source: JsonRecord, version: string): KgFileFormat[] {
+function kgFiles(metadata: JsonRecord, source: JsonRecord, version: string): KgFileFormat[][] {
   const listedGraph = distributionFiles(metadata['distributions'], version);
   const graph = listedGraph.length > 0 ? listedGraph : KG_GRAPH_FORMATS;
   const raw = distributionFiles(source['distributions'], version);
@@ -210,10 +205,12 @@ function kgFiles(metadata: JsonRecord, source: JsonRecord, version: string): KgF
   const qualify = (file: KgFileFormat, kind: VersionControlFileFormat, name: string): KgFileFormat =>
     shared.has(file.label) ? { ...file, label: `${file.label} (${name})`, description: kind.description } : file;
 
-  return [
+  const files = [
     ...graph.map((file) => qualify(file, JSON_LD_GRAPH_DATA_FILE_FORMAT, 'graph data')),
     ...raw.map((file) => qualify(file, JSON_LD_RAW_DATA_FILE_FORMAT, 'raw data')),
-  ].sort(compareFiles);
+  ].sort((a, b) => a.label.localeCompare(b.label));
+  const isCsv = (file: KgFileFormat) => file.label === CSV_FILE_FORMAT.label;
+  return [files.filter(isCsv), files.filter((file) => !isCsv(file))];
 }
 
 /**
@@ -221,9 +218,9 @@ function kgFiles(metadata: JsonRecord, source: JsonRecord, version: string): KgF
  *
  * @param item Digital object
  * @param value Parsed `latest/metadata.json`, or `undefined` when it didn't load
- * @returns The files, CSV first and the rest alphabetically
+ * @returns The files in groups: the source CSV, then the other files alphabetically
  */
-export function getKgFiles(item: KgDigitalObject, value: unknown): KgFileFormat[] {
+export function getKgFiles(item: KgDigitalObject, value: unknown): KgFileFormat[][] {
   const metadata = asRecord(value);
   return kgFiles(metadata, asRecord(metadata['was_derived_from']), asString(metadata['version']) ?? item.version);
 }

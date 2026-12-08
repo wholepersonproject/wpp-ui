@@ -1,5 +1,6 @@
+import type { KgExplorerMetadata } from '@atlasng/kg-explorer';
 import { describe, expect, it } from 'vitest';
-import { KgDigitalObject } from './kg-digital-objects';
+import { KgDigitalObject, KgFileFormat } from './kg-digital-objects';
 import { buildKgMetadata } from './kg-metadata';
 
 const ITEM: KgDigitalObject = {
@@ -55,6 +56,26 @@ const METADATA = {
   },
 };
 
+/**
+ * Format groups of the latest version
+ *
+ * @param metadata Metadata page content
+ * @returns The groups: the source CSV, then the other files
+ */
+function groups(metadata: KgExplorerMetadata<KgFileFormat>): KgFileFormat[][] {
+  return (metadata.versions?.[0]?.formats ?? []) as KgFileFormat[][];
+}
+
+/**
+ * Labels of each format group of the latest version
+ *
+ * @param value Parsed `latest/metadata.json`
+ * @returns The labels by group
+ */
+function groupLabels(value: unknown): string[][] {
+  return groups(buildKgMetadata(ITEM, value)).map((group) => group.map(({ label }) => label));
+}
+
 function section(title: string, value: unknown = METADATA) {
   return buildKgMetadata(ITEM, value).sections.find((candidate) => candidate.title === title);
 }
@@ -69,12 +90,16 @@ describe('buildKgMetadata', () => {
     expect(metadata.versions?.[0]?.formats.length).toBeGreaterThan(0);
   });
 
-  it('lists the source CSV first, then the graph formats alphabetically, in every version', () => {
-    const formats = buildKgMetadata(ITEM, METADATA).versions?.map((version) => version.formats);
-    const labels = ['CSV', 'JSON', 'JSON-LD', 'N-Quads', 'N-Triples', 'RDF/XML', 'Turtle'];
+  it('groups the source CSV apart from the graph formats, in every version', () => {
+    const versions = buildKgMetadata(ITEM, METADATA).versions?.map((version) => version.formats);
 
-    expect(formats?.map((files) => files.map(({ label }) => label))).toEqual([labels, labels]);
-    expect(formats?.[0]?.map(({ path }) => path)).toEqual([
+    expect(versions?.[1]).toBe(versions?.[0]);
+    expect(groupLabels(METADATA)).toEqual([['CSV'], ['JSON', 'JSON-LD', 'N-Quads', 'N-Triples', 'RDF/XML', 'Turtle']]);
+    expect(
+      groups(buildKgMetadata(ITEM, METADATA))
+        .flat()
+        .map(({ path }) => path),
+    ).toEqual([
       'assets/Urinary_System.csv',
       'graph.json',
       'graph.jsonld',
@@ -94,19 +119,22 @@ describe('buildKgMetadata', () => {
       was_derived_from: { distributions: files.map((file) => ({ downloadUrl: `${base}/assets/${file}` })) },
     };
 
-    expect(buildKgMetadata(ITEM, schema).versions?.[0]?.formats.map(({ label }) => label)).toEqual([
-      'JSON (graph data)',
-      'JSON (raw data)',
-      'JSON-LD (graph data)',
-      'JSON-LD (raw data)',
-      'Mermaid',
-      'N-Quads',
-      'N-Triples',
-      'PNG',
-      'RDF/XML',
-      'SVG',
-      'Turtle',
-      'YAML',
+    expect(groupLabels(schema)).toEqual([
+      [],
+      [
+        'JSON (graph data)',
+        'JSON (raw data)',
+        'JSON-LD (graph data)',
+        'JSON-LD (raw data)',
+        'Mermaid',
+        'N-Quads',
+        'N-Triples',
+        'PNG',
+        'RDF/XML',
+        'SVG',
+        'Turtle',
+        'YAML',
+      ],
     ]);
   });
 
@@ -122,25 +150,18 @@ describe('buildKgMetadata', () => {
         ],
       },
     };
-    const formats = buildKgMetadata(ITEM, value).versions?.[0]?.formats;
+    const formats = groups(buildKgMetadata(ITEM, value)).flat();
 
-    expect(formats?.find(({ label }) => label === 'PARQUETX')).toEqual({
+    expect(formats.find(({ label }) => label === 'PARQUETX')).toEqual({
       label: 'PARQUETX',
       description: '',
       path: 'data.parquetx',
     });
-    expect(formats?.find(({ path }) => path === 'README')?.label).toBe('README');
+    expect(formats.find(({ path }) => path === 'README')?.label).toBe('README');
   });
 
   it('lists the graph formats alphabetically without metadata', () => {
-    expect(buildKgMetadata(ITEM, undefined).versions?.[0]?.formats.map(({ label }) => label)).toEqual([
-      'JSON',
-      'JSON-LD',
-      'N-Quads',
-      'N-Triples',
-      'RDF/XML',
-      'Turtle',
-    ]);
+    expect(groupLabels(undefined)).toEqual([[], ['JSON', 'JSON-LD', 'N-Quads', 'N-Triples', 'RDF/XML', 'Turtle']]);
   });
 
   it('shows the product and organ icons above the title', () => {
