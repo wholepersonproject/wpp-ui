@@ -124,6 +124,7 @@ export const appRoutes: Route[] = [
   {
     path: '500',
     component: ServerErrorPage,
+    title: 'Server error',
     data: {
       reportIssueLink: 'https://github.com/wholepersonproject/wpp-ui/issues/new',
     },
@@ -131,5 +132,6 @@ export const appRoutes: Route[] = [
   {
     path: '**',
     component: NotFoundPage,
+    title: 'Page not found',
   },
 ];
