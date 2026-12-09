@@ -1,10 +1,12 @@
-import { Component, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import type { SortPropDir } from '@atlasng/design-system/table';
 import {
   KgExplorerDownloadCellDefinition,
   KgExplorerDownloadHeaderCellDefinition,
   KgExplorerFilter,
+  KgExplorerFilterSelections,
   kgExplorerChipColumn,
   kgExplorerDateColumn,
   kgExplorerLinkColumn,
@@ -46,7 +48,23 @@ const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
   { id: 'biomarkerTypes', label: 'Biomarker types', dialogTitle: 'Biomarker filters', field: 'biomarkers' },
 ];
 
-/** Knowledge graph explorer table view of the WPP digital objects */
+/**
+ * Query parameter of each filter, keyed by filter id. `do` matches the `kg-explorer/:doType` redirect and holds
+ * published type ids such as `wpp`; the other parameters hold option labels. Repeat a parameter to select several
+ * options, e.g. `/kg-explorer?do=wpp&organ=kidney&organ=heart`.
+ */
+const FILTER_QUERY_PARAMS: Record<string, string> = {
+  type: 'do',
+  organs: 'organ',
+  anatomicalStructures: 'as',
+  cellTypes: 'ct',
+  biomarkerTypes: 'bm',
+};
+
+/**
+ * Knowledge graph explorer table view of the WPP digital objects. The filter selections live in the query
+ * parameters (see {@link FILTER_QUERY_PARAMS}), so filtered views can be linked and survive a reload.
+ */
 @Component({
   selector: 'wpp-kg-explorer-page',
   imports: [KgExplorerTableView, SiteFooter],
@@ -60,6 +78,15 @@ export class KgExplorerPage {
 
   /** Saves the digital objects' files */
   private readonly fileDownload = inject(FileDownloadService);
+
+  /** Writes the filter selections to the query parameters */
+  private readonly router = inject(Router);
+
+  /** Route whose query parameters hold the filter selections */
+  private readonly route = inject(ActivatedRoute);
+
+  /** Current query parameters */
+  private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
 
   /** Files of each digital object by IRI, loaded after the table renders */
   private readonly files = toSignal(inject(KgDataService).files$);
@@ -110,6 +137,24 @@ export class KgExplorerPage {
   /** Filter menu definitions */
   readonly filters: KgExplorerFilter<KgExplorerItem>[] = FILTERS;
 
+  /**
+   * Filter selections read from the query parameters, passed to the table view. Type ids are converted to their
+   * labels; ids without a digital object are kept as labels and match no rows.
+   */
+  readonly filterSelections = computed<KgExplorerFilterSelections>(() => {
+    const params = this.queryParams();
+    const selections: KgExplorerFilterSelections = {};
+    for (const { id } of FILTERS) {
+      const values = params.getAll(FILTER_QUERY_PARAMS[id]);
+      if (values.length > 0) {
+        selections[id] = values.map((value) => ({
+          label: id === 'type' ? (this.data().find((t) => t.typeId === value)?.type ?? value) : value,
+        }));
+      }
+    }
+    return selections;
+  });
+
   /** Table view configuration */
   readonly config: KgExplorerTableViewConfig<KgExplorerItem, KgFileFormat> = {
     searchSuggestionField: 'title',
@@ -128,6 +173,30 @@ export class KgExplorerPage {
     inject(DestroyRef).onDestroy(() => {
       this.filtersMenu.available.set(false);
       this.filtersMenu.open.set(false);
+    });
+  }
+
+  /**
+   * Writes the filter selections to the query parameters when the user changes them in the table view, which then
+   * updates {@link filterSelections}. Type labels are converted back to their ids, filters without a selection are
+   * removed from the URL, and other query parameters are kept. Replaces the current history entry so that changing
+   * filters doesn't fill the back button's history.
+   *
+   * @param selections Selected options of each filter, keyed by filter id
+   */
+  updateFilterSelections(selections: KgExplorerFilterSelections): void {
+    const queryParams: Params = {};
+    for (const { id } of FILTERS) {
+      const labels = (selections[id] ?? []).map((option) => option.label);
+      const values =
+        id === 'type' ? labels.map((label) => this.data().find((t) => t.type === label)?.typeId ?? label) : labels;
+      queryParams[FILTER_QUERY_PARAMS[id]] = values.length > 0 ? values : null;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

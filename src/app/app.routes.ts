@@ -66,18 +66,17 @@ export const appRoutes: Route[] = [
     },
   },
   // TODO(#88): title the Knowledge Graph Explorer routes and list them in the sitemap, as noted on #92
+  // Filter selections are kept in the query parameters, e.g. `/kg-explorer?do=wpp&organ=kidney`
   {
     path: 'kg-explorer',
     pathMatch: 'full',
     component: KgExplorerPage,
-    // The table view scrolls inside its own scroll area, so the page renders the footer at the end of it.
-    // TODO(cns-iu/AtlasNG#411): show the shell footer and drop the projected one once the page scrolls with the
-    // browser's scrollbar
     data: { hideFooter: true },
     resolve: {
       data: () => inject(KgDataService).explorerItems$,
     },
   },
+  // Lists the digital objects of one type, e.g. `/kg-explorer/wpp` → `/kg-explorer?do=wpp`
   {
     path: 'kg-explorer/:doType',
     pathMatch: 'full',
@@ -86,6 +85,7 @@ export const appRoutes: Route[] = [
       return `/kg-explorer?do=${encodeURIComponent(doType)}`;
     },
   },
+  // Metadata page of a digital object version; a URL without a version shows the latest
   {
     path: 'kg-explorer/:type/:name',
     children: [
