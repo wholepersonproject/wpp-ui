@@ -1,7 +1,7 @@
 # All landing-page content is managed here. Keep item IDs unique and stable when
 # editing titles. URLs may be internal paths or fully qualified links.
 splash:
-  backgroundImageUrl: ./home-splash.png
+  backgroundImageUrl: ./home-splash.webp
   title: Let’s map and model human physiology
   description: The Whole Person Physiome (WPP) project brings experts together to map how the healthy human body works and share it through an easy-to-use online hub with data, models, and tools for research.
   funder: Funded by the National Institutes of Health
