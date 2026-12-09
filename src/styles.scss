@@ -227,3 +227,11 @@ ang-cookie-modal {
 mat-snack-bar-container.wpp-email-copied-snackbar {
   --mat-snack-bar-container-shape: var(--mat-sys-corner-small);
 }
+
+// TODO: Remove once AtlasNG fixes the link snippet's "Link copied" notification wrapping
+// (https://github.com/cns-iu/AtlasNG/issues/649).
+// The panel's `max-width: calc(100% - 1rem)` resolves against an overlay pane that shrinks to the panel, and auto
+// margins add nothing to that width, so the panel loses 1rem and its message wraps. Fixed margins widen the pane.
+.ang-link-snippet--copy-notification-panel.ang-snackbar--panel {
+  margin-inline: 0.5rem;
+}
