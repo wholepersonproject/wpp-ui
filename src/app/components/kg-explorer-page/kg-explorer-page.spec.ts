@@ -1,0 +1,184 @@
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { screen } from '@testing-library/angular';
+import { KgExplorerFilterSelections, KgExplorerTableView } from '@atlasng/kg-explorer';
+import { of } from 'rxjs';
+import { describe, expect, it } from 'vitest';
+import { FileDownloadService } from '../../file-download.service';
+import { KgDataService } from './kg-data.service';
+import { KgExplorerPage } from './kg-explorer-page';
+import { KgExplorerItem } from './kg-terms';
+
+const URINARY_SYSTEM: KgExplorerItem = {
+  id: 'https://kg.wholepersonphysiome.org/wpp/urinary-system',
+  title: 'Urinary system',
+  path: '/kg-explorer/wpp/urinary-system',
+  url: 'https://purl.wholepersonphysiome.org/wpp/urinary-system',
+  type: 'WPP table',
+  typeId: 'wpp',
+  organs: ['kidney'],
+  organLabels: ['Kidney'],
+  version: 'v0.20261028',
+  versions: ['v0.20261028'],
+  lastUpdated: '2026-10-28',
+  anatomicalStructures: ['renal cortex'],
+  cellTypes: ['podocyte'],
+  biomarkers: ['NPHS1'],
+};
+
+const HEART_SCHEMA: KgExplorerItem = {
+  ...URINARY_SYSTEM,
+  id: 'https://kg.wholepersonphysiome.org/schema/heart',
+  title: 'Heart schema',
+  path: '/kg-explorer/schema/heart',
+  url: 'https://purl.wholepersonphysiome.org/schema/heart',
+  type: 'Schema',
+  typeId: 'schema',
+  organs: ['heart'],
+  organLabels: ['Heart'],
+  anatomicalStructures: ['left ventricle'],
+  cellTypes: ['cardiac muscle cell, ventricular'],
+  biomarkers: ['TNNT2'],
+};
+
+/**
+ * Opens the explorer page at a URL, with both digital objects resolved
+ *
+ * @param url URL to open, with its query parameters
+ * @returns The harness, the router, and the table view showing the filter selections
+ */
+async function setup(url: string) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter(
+        [{ path: 'kg-explorer', component: KgExplorerPage, resolve: { data: () => [URINARY_SYSTEM, HEART_SCHEMA] } }],
+        withComponentInputBinding(),
+      ),
+      { provide: KgDataService, useValue: { files$: of(new Map()) } },
+      { provide: FileDownloadService, useValue: { download: () => Promise.resolve() } },
+    ],
+  });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url, KgExplorerPage);
+  const tableView: KgExplorerTableView = harness.fixture.debugElement.query(
+    By.directive(KgExplorerTableView),
+  ).componentInstance;
+  return { harness, tableView, router: TestBed.inject(Router) };
+}
+
+/**
+ * Changes the filter selections as the table view's filter menus do, then waits for the URL to update
+ *
+ * @param context Result of {@link setup}
+ * @param selections New filter selections
+ */
+async function selectFilters(
+  { harness, tableView }: Awaited<ReturnType<typeof setup>>,
+  selections: KgExplorerFilterSelections,
+) {
+  tableView.filterSelections.set(selections);
+  await harness.fixture.whenStable();
+}
+
+/**
+ * Query parameters of the router's current URL
+ *
+ * @param router Router to read
+ */
+function currentQueryParams(router: Router) {
+  return router.parseUrl(router.url).queryParams;
+}
+
+/** Filter selections without any selected option */
+const NO_SELECTIONS: KgExplorerFilterSelections = {
+  type: [],
+  organs: [],
+  anatomicalStructures: [],
+  cellTypes: [],
+  biomarkerTypes: [],
+};
+
+describe('KgExplorerPage', () => {
+  it('reads the filter selections from comma-separated query parameters', async () => {
+    const { tableView } = await setup('/kg-explorer?do-type=wpp&organ=kidney,heart&ct=podocyte');
+
+    expect(tableView.filterSelections()).toEqual({
+      ...NO_SELECTIONS,
+      type: [{ label: 'WPP table' }],
+      organs: [{ label: 'kidney' }, { label: 'heart' }],
+      cellTypes: [{ label: 'podocyte' }],
+    });
+  });
+
+  it('matches the query parameters to the option labels case-insensitively', async () => {
+    const { tableView } = await setup('/kg-explorer?do-type=SCHEMA,wpp%20table&bm=nphs1');
+
+    expect(tableView.filterSelections()).toEqual({
+      ...NO_SELECTIONS,
+      type: [{ label: 'Schema' }, { label: 'WPP table' }],
+      biomarkerTypes: [{ label: 'NPHS1' }],
+    });
+  });
+
+  it('ignores query parameter values without a matching option', async () => {
+    const { tableView } = await setup('/kg-explorer?do-type=unknown&organ=kidney,lung');
+
+    expect(tableView.filterSelections()).toEqual({ ...NO_SELECTIONS, organs: [{ label: 'kidney' }] });
+  });
+
+  it('has no filter selections without filter query parameters', async () => {
+    const { tableView } = await setup('/kg-explorer?q=kidney');
+
+    expect(tableView.filterSelections()).toEqual(NO_SELECTIONS);
+  });
+
+  it('shows only the digital objects matching the query parameters', async () => {
+    await setup('/kg-explorer?do-type=schema');
+
+    expect(await screen.findByRole('link', { name: 'Heart schema' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Urinary system' })).not.toBeInTheDocument();
+  });
+
+  it('writes the filter selections to the query parameters and keeps the others', async () => {
+    const context = await setup('/kg-explorer?organ=kidney&q=kidney');
+
+    await selectFilters(context, {
+      type: [{ label: 'Schema' }],
+      organs: [{ label: 'kidney' }, { label: 'heart' }],
+      biomarkerTypes: [{ label: 'NPHS1' }],
+    });
+
+    expect(currentQueryParams(context.router)).toEqual({
+      q: 'kidney',
+      'do-type': 'Schema',
+      organ: 'kidney,heart',
+      bm: 'NPHS1',
+    });
+  });
+
+  it('reads back the labels it writes, including spaces and commas', async () => {
+    const context = await setup('/kg-explorer');
+    const selections = {
+      ...NO_SELECTIONS,
+      type: [{ label: 'WPP table' }],
+      cellTypes: [{ label: 'cardiac muscle cell, ventricular' }],
+    };
+
+    await selectFilters(context, selections);
+    TestBed.resetTestingModule();
+    const { tableView } = await setup(context.router.url);
+
+    expect(tableView.filterSelections()).toEqual(selections);
+  });
+
+  it('removes the filter query parameters when the selections are cleared', async () => {
+    const context = await setup('/kg-explorer?do-type=wpp&as=renal%20cortex&q=kidney');
+
+    await selectFilters(context, {});
+
+    expect(currentQueryParams(context.router)).toEqual({ q: 'kidney' });
+    expect(context.tableView.filterSelections()).toEqual(NO_SELECTIONS);
+  });
+});

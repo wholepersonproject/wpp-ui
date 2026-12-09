@@ -6,7 +6,7 @@ import { appRoutes } from './app.routes';
 const SITE_URL = 'https://www.wholepersonphysiome.org';
 const ERROR_PATHS = ['500', '**'];
 // TODO(#88): list the Knowledge Graph Explorer routes in the sitemap
-const UNLISTED_PATHS = ['kg-explorer', 'kg-explorer/:type/:name'];
+const UNLISTED_PATHS = ['kg-explorer', 'kg-explorer/:doType', 'kg-explorer/:type/:name'];
 
 function readPublicFile(path: string): string {
   return readFileSync(join(process.cwd(), 'public', path), 'utf-8');

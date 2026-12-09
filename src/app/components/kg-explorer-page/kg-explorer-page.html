@@ -2,9 +2,11 @@
   [items]="data()"
   [columns]="columns"
   [filters]="filters"
+  [filterSelections]="filterSelections()"
   [config]="config"
   [(sorts)]="sorts"
   [(filtersOpen)]="filtersMenu.open"
+  (filterSelectionsChange)="updateFilterSelections($event)"
 >
   <wpp-site-footer />
 </ang-kg-explorer-table-view>
