@@ -26,7 +26,8 @@
               "maximumWarning": "4kb",
               "maximumError": "8kb"
             }
-          ]
+          ],
+          "outputHashing": "bundles"
         },
         "preview": {
           "baseHref": "/apps/wpp-ui/",
@@ -34,6 +35,12 @@
           "optimization": false,
           "sourceMap": true
         }
+      }
+    },
+    "extract-material-icons": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx pyftsubset node_modules/@fontsource-variable/material-symbols-rounded/files/material-symbols-rounded-latin-fill-normal.woff2 --output-file=public/media/material-symbols-rounded.woff2 --flavor=woff2 --text=abcdefghijklmnopqrstuvwxyz0123456789_ --glyphs-file=tools/material-symbols-icons.txt --layout-features=rlig --no-layout-closure"
       }
     },
     "serve": {},
