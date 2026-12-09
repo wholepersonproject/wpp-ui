@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { within } from '@testing-library/angular';
 import embed, { EmbedOptions, Result } from 'vega-embed';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Visualization } from './visualization';
@@ -120,6 +121,14 @@ describe('Visualization', () => {
 
     expect(bindings).toHaveClass('content-page-visualization-bindings');
     expect(chart).not.toContainElement(bindings);
+  });
+
+  it('scrolls the chart and its controls in a labelled scroll area', async () => {
+    const { fixture, chart, options } = await setup();
+    const region = within(fixture.nativeElement).getByRole('region', { name: 'Chart' });
+
+    expect(region).toContainElement(chart);
+    expect(region).toContainElement(options.bind as HTMLElement);
   });
 
   it('finalizes the view when destroyed', async () => {
