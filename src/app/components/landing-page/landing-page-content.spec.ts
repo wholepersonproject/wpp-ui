@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  LandingPageContent,
-  validateLandingPageContent,
-} from './landing-page-content';
+import { LandingPageContent, validateLandingPageContent } from './landing-page-content';
 
 const validContent: LandingPageContent = {
   splash: {
-    backgroundImageUrl: './home-splash.png',
+    backgroundImageUrl: './home-splash.webp',
     title: 'Landing title',
     description: 'Landing description',
     funder: 'Landing funder',
@@ -32,14 +29,8 @@ describe('validateLandingPageContent', () => {
   });
 
   it('reports the path of a missing nested field', () => {
-    const invalidContent = structuredClone(validContent) as unknown as Record<
-      string,
-      unknown
-    >;
-    const newsAndEvents = invalidContent['newsAndEvents'] as Record<
-      string,
-      unknown
-    >;
+    const invalidContent = structuredClone(validContent) as unknown as Record<string, unknown>;
+    const newsAndEvents = invalidContent['newsAndEvents'] as Record<string, unknown>;
     const item = (newsAndEvents['items'] as Record<string, unknown>[])[0];
     const tag = item['tag'] as Record<string, unknown>;
     delete tag['icon'];
@@ -55,8 +46,6 @@ describe('validateLandingPageContent', () => {
       ...duplicate.newsAndEvents.items[0],
     });
 
-    expect(() => validateLandingPageContent(duplicate)).toThrow(
-      'duplicate newsAndEvents item id "example-item"',
-    );
+    expect(() => validateLandingPageContent(duplicate)).toThrow('duplicate newsAndEvents item id "example-item"');
   });
 });
