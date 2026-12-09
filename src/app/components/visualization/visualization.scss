@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use '@atlasng/design-system' as ds;
 @use '@atlasng/design-system/sass/internal/token-utils';
 @use './tokens' as *;
 
@@ -10,7 +11,12 @@
 
 .content-page-visualization-container {
   width: 100%;
-  overflow: auto;
+
+  @include ds.scroll-area-overrides(
+    (
+      container-color: token-utils.slot(background-color, $config),
+    )
+  );
 }
 
 .content-page-visualization {

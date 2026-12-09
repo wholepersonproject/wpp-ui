@@ -1,4 +1,5 @@
 import { Component, DestroyRef, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import type { Config } from 'vega-embed';
 
 /** Media query that tracks the user's light or dark mode preference */
@@ -44,7 +45,7 @@ function createThemeConfig(container: HTMLElement): Config {
 
 @Component({
   selector: 'wpp-visualization',
-  imports: [],
+  imports: [ScrollArea],
   templateUrl: './visualization.html',
   styleUrl: './visualization.scss',
 })

@@ -9,8 +9,8 @@ import { KgExplorerPage } from './components/kg-explorer-page/kg-explorer-page';
 import { KgMetadataPage, kgMetadataResolver } from './components/kg-metadata-page/kg-metadata-page';
 import { LandingPage } from './components/landing-page/landing-page';
 import { validateLandingPageContent } from './components/landing-page/landing-page-content';
-import { NotFoundPage } from './components/not-found-page/not found page';
-import { ServerErrorPage } from './components/server-error-page/server error page';
+import { NotFoundPage } from './components/not-found-page/not-found-page';
+import { ServerErrorPage } from './components/server-error-page/server-error-page';
 
 /**
  * Creates a resolver that loads a YAML content file

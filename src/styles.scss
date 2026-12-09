@@ -47,7 +47,7 @@ body {
   @include ds.header-shell-overrides(
     (
       logo-background-color: transparent,
-      logo-color: red,
+      logo-color: var(--mat-sys-primary-fixed),
       container-color: map.get(theme.$primary-palette, 40),
       label-color: var(--mat-sys-primary-fixed),
       // Colors only the drawer icons, which sit on the theme's surface rather than the dark bar.
