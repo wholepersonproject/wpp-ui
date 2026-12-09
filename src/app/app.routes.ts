@@ -66,7 +66,7 @@ export const appRoutes: Route[] = [
     },
   },
   // TODO(#88): title the Knowledge Graph Explorer routes and list them in the sitemap, as noted on #92
-  // Filter selections are kept in the query parameters, e.g. `/kg-explorer?do=wpp&organ=kidney`
+  // Filter selections are kept in comma-separated query parameters, e.g. `/kg-explorer?do-type=wpp&organ=kidney,heart`
   {
     path: 'kg-explorer',
     pathMatch: 'full',
@@ -76,13 +76,13 @@ export const appRoutes: Route[] = [
       data: () => inject(KgDataService).explorerItems$,
     },
   },
-  // Lists the digital objects of one type, e.g. `/kg-explorer/wpp` → `/kg-explorer?do=wpp`
+  // Lists the digital objects of one type, e.g. `/kg-explorer/wpp` → `/kg-explorer?do-type=wpp`
   {
     path: 'kg-explorer/:doType',
     pathMatch: 'full',
     redirectTo: (route) => {
       const doType = route.paramMap.get('doType') ?? '';
-      return `/kg-explorer?do=${encodeURIComponent(doType)}`;
+      return `/kg-explorer?do-type=${encodeURIComponent(doType)}`;
     },
   },
   // Metadata page of a digital object version; a URL without a version shows the latest
@@ -97,6 +97,10 @@ export const appRoutes: Route[] = [
       {
         path: ':version',
         component: KgMetadataPage,
+        // Only another digital object reloads the data; changing the version just updates the URL
+        runGuardsAndResolvers: (from, to) =>
+          from.paramMap.get('type') !== to.paramMap.get('type') ||
+          from.paramMap.get('name') !== to.paramMap.get('name'),
         resolve: {
           data: kgMetadataResolver,
         },
