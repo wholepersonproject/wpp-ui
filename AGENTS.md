@@ -53,6 +53,12 @@
 - Include the mixin inside the rule that should receive the tokens. Token names are listed in `node_modules/@atlasng/<package>/sass/tokens/`.
 - Set an `--ang-*` property directly only when no mixin defines that token, and add a comment explaining why.
 
+## Fonts and Icons
+
+- Material Symbols Rounded and Montserrat are declared and preloaded in `src/index.html`, and the build copies their files to `fonts/`. Don't also load them from Sass.
+- Production and preview builds use a Material Symbols subset that `tools/subset-material-symbols.mjs` builds from the words in `src/`, `public/`, and the `@atlasng` packages. Write icon names out in full: a name assembled at runtime (for example `'arrow_' + side`) is left out of the subset and shows as text. Development builds use the full font.
+- Every `font-family` value except an icon font needs a generic fallback such as `sans-serif`.
+
 ## Testing Expectations
 
 - Unit tests use `@angular/build:unit-test` with coverage enabled by default.

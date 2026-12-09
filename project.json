@@ -11,7 +11,23 @@
       "executor": "@nx/angular:application",
       "options": {
         "baseHref": "/",
-        "externalDependencies": ["marked-katex-extension"]
+        "externalDependencies": ["marked-katex-extension"],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "public"
+          },
+          {
+            "glob": "montserrat-*-wght-normal.woff2",
+            "input": "node_modules/@fontsource-variable/montserrat/files",
+            "output": "fonts"
+          },
+          {
+            "glob": "material-symbols-rounded-latin-fill-normal.woff2",
+            "input": "tmp/fonts",
+            "output": "fonts"
+          }
+        ]
       },
       "configurations": {
         "production": {
@@ -33,7 +49,35 @@
           "extractLicenses": false,
           "optimization": false,
           "sourceMap": true
+        },
+        "development": {
+          "assets": [
+            {
+              "glob": "**/*",
+              "input": "public"
+            },
+            {
+              "glob": "montserrat-*-wght-normal.woff2",
+              "input": "node_modules/@fontsource-variable/montserrat/files",
+              "output": "fonts"
+            },
+            {
+              "glob": "material-symbols-rounded-latin-fill-normal.woff2",
+              "input": "node_modules/@fontsource-variable/material-symbols-rounded/files",
+              "output": "fonts"
+            }
+          ]
         }
+      },
+      "dependsOn": ["^build", "subset-icons"]
+    },
+    "subset-icons": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["production"],
+      "outputs": ["{workspaceRoot}/tmp/fonts"],
+      "options": {
+        "command": "node tools/subset-material-symbols.mjs tmp/fonts"
       }
     },
     "serve": {},

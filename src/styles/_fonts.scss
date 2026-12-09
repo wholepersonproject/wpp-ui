@@ -1,5 +1,4 @@
-@use '@fontsource-variable/material-symbols-rounded/fill' as material-symbols-rounded;
-@use '@fontsource-variable/montserrat' as montserrat;
+// Material Symbols Rounded and Montserrat are declared in index.html so they can be preloaded.
 @use '@fontsource-variable/open-sans' as open-sans;
 @use '@fontsource-variable/roboto-mono' as roboto-mono;
 @use '@atlasng/icons' as ang-icons;
