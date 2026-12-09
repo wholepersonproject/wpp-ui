@@ -1,7 +1,16 @@
-// Material Symbols Rounded and Montserrat are declared in index.html so they can be preloaded.
+@use '@fontsource-variable/montserrat' as montserrat;
 @use '@fontsource-variable/open-sans' as open-sans;
 @use '@fontsource-variable/roboto-mono' as roboto-mono;
 @use '@atlasng/icons' as ang-icons;
+
+// Only the icons in tools/material-symbols-icons.txt. Blocking keeps icon names from showing as text.
+@font-face {
+  font-family: 'Material Symbols Rounded Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 700;
+  src: url(../../public/media/material-symbols-rounded.woff2) format('woff2-variations');
+}
 
 mat-icon,
 .material-symbols-rounded,

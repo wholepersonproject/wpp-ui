@@ -11,23 +11,7 @@
       "executor": "@nx/angular:application",
       "options": {
         "baseHref": "/",
-        "externalDependencies": ["marked-katex-extension"],
-        "assets": [
-          {
-            "glob": "**/*",
-            "input": "public"
-          },
-          {
-            "glob": "montserrat-*-wght-normal.woff2",
-            "input": "node_modules/@fontsource-variable/montserrat/files",
-            "output": "fonts"
-          },
-          {
-            "glob": "material-symbols-rounded-latin-fill-normal.woff2",
-            "input": "tmp/fonts",
-            "output": "fonts"
-          }
-        ]
+        "externalDependencies": ["marked-katex-extension"]
       },
       "configurations": {
         "production": {
@@ -42,42 +26,21 @@
               "maximumWarning": "4kb",
               "maximumError": "8kb"
             }
-          ]
+          ],
+          "outputHashing": "bundles"
         },
         "preview": {
           "baseHref": "/apps/wpp-ui/",
           "extractLicenses": false,
           "optimization": false,
           "sourceMap": true
-        },
-        "development": {
-          "assets": [
-            {
-              "glob": "**/*",
-              "input": "public"
-            },
-            {
-              "glob": "montserrat-*-wght-normal.woff2",
-              "input": "node_modules/@fontsource-variable/montserrat/files",
-              "output": "fonts"
-            },
-            {
-              "glob": "material-symbols-rounded-latin-fill-normal.woff2",
-              "input": "node_modules/@fontsource-variable/material-symbols-rounded/files",
-              "output": "fonts"
-            }
-          ]
         }
-      },
-      "dependsOn": ["^build", "subset-icons"]
+      }
     },
-    "subset-icons": {
+    "extract-material-icons": {
       "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": ["production"],
-      "outputs": ["{workspaceRoot}/tmp/fonts"],
       "options": {
-        "command": "node tools/subset-material-symbols.mjs tmp/fonts"
+        "command": "npx pyftsubset node_modules/@fontsource-variable/material-symbols-rounded/files/material-symbols-rounded-latin-fill-normal.woff2 --output-file=public/media/material-symbols-rounded.woff2 --flavor=woff2 --text=abcdefghijklmnopqrstuvwxyz0123456789_ --glyphs-file=tools/material-symbols-icons.txt --layout-features=rlig --no-layout-closure"
       }
     },
     "serve": {},

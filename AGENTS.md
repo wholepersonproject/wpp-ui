@@ -55,8 +55,8 @@
 
 ## Fonts and Icons
 
-- Material Symbols Rounded and Montserrat are declared and preloaded in `src/index.html`, and the build copies their files to `fonts/`. Don't also load them from Sass.
-- Production and preview builds use a Material Symbols subset that `tools/subset-material-symbols.mjs` builds from the words in `src/`, `public/`, and the `@atlasng` packages. Write icon names out in full: a name assembled at runtime (for example `'arrow_' + side`) is left out of the subset and shows as text. Development builds use the full font.
+- Material Symbols Rounded loads from a subset, `public/media/material-symbols-rounded.woff2`, that holds only the icons listed in `tools/material-symbols-icons.txt`. An icon missing from the list shows its name as text. When you use a new icon, add its name to the list, run `npx nx run wpp-ui:extract-material-icons`, and commit the font. The target fails on an alias such as `location_on`; list the glyph it draws (`place`) instead.
+- `src/index.html` preloads the icon font and Montserrat from `media/`. Production builds keep font file names unhashed (`outputHashing: bundles`) so those URLs stay valid.
 - Every `font-family` value except an icon font needs a generic fallback such as `sans-serif`.
 
 ## Testing Expectations
