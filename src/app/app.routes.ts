@@ -68,6 +68,7 @@ export const appRoutes: Route[] = [
   // TODO(#88): title the Knowledge Graph Explorer routes and list them in the sitemap, as noted on #92
   {
     path: 'kg-explorer',
+    pathMatch: 'full',
     component: KgExplorerPage,
     // The table view scrolls inside its own scroll area, so the page renders the footer at the end of it.
     // TODO(cns-iu/AtlasNG#411): show the shell footer and drop the projected one once the page scrolls with the
@@ -78,11 +79,29 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'kg-explorer/:type/:name',
-    component: KgMetadataPage,
-    resolve: {
-      data: kgMetadataResolver,
+    path: 'kg-explorer/:doType',
+    pathMatch: 'full',
+    redirectTo: (route) => {
+      const doType = route.paramMap.get('doType') ?? '';
+      return `/kg-explorer?do=${encodeURIComponent(doType)}`;
     },
+  },
+  {
+    path: 'kg-explorer/:type/:name',
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'latest',
+      },
+      {
+        path: ':version',
+        component: KgMetadataPage,
+        resolve: {
+          data: kgMetadataResolver,
+        },
+      },
+    ],
   },
   {
     path: 'models',

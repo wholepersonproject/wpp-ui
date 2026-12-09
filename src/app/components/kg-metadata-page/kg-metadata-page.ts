@@ -18,7 +18,7 @@ export interface KgMetadataPageData {
 }
 
 /**
- * Resolves the digital object at `kg-explorer/:type/:name` and its latest metadata.
+ * Resolves the digital object at `kg-explorer/:type/:name/:version` and its latest metadata.
  * Unknown digital objects show the not found page.
  */
 export const kgMetadataResolver: ResolveFn<KgMetadataPageData> = (route) => {
@@ -47,11 +47,14 @@ export const kgMetadataResolver: ResolveFn<KgMetadataPageData> = (route) => {
   templateUrl: './kg-metadata-page.html',
 })
 export class KgMetadataPage {
-  /** Saves the digital object's files */
-  private readonly fileDownload = inject(FileDownloadService);
-
   /** Digital object and metadata resolved by the route */
   readonly data = input.required<KgMetadataPageData>();
+
+  /** Version from the route, `latest` when the URL names none */
+  readonly version = input.required<string>();
+
+  /** Saves the digital object's files */
+  private readonly fileDownload = inject(FileDownloadService);
 
   /** Home / Knowledge Graph Explorer / [title] */
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => [
