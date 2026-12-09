@@ -7,6 +7,10 @@
   overflow: hidden;
 }
 
+.page-content {
+  flex-grow: 1;
+}
+
 ang-header-shell {
   --mat-divider-color: var(--mat-sys-outline);
 }
