@@ -101,8 +101,8 @@ const NO_SELECTIONS: KgExplorerFilterSelections = {
 };
 
 describe('KgExplorerPage', () => {
-  it('reads the filter selections from comma-separated query parameters', async () => {
-    const { tableView } = await setup('/kg-explorer?do-type=wpp&organ=kidney,heart&ct=podocyte');
+  it('reads the filter selections from repeated query parameters', async () => {
+    const { tableView } = await setup('/kg-explorer?do-type=wpp&organ=kidney&organ=heart&ct=podocyte');
 
     expect(tableView.filterSelections()).toEqual({
       ...NO_SELECTIONS,
@@ -113,7 +113,7 @@ describe('KgExplorerPage', () => {
   });
 
   it('matches the query parameters to the option labels case-insensitively', async () => {
-    const { tableView } = await setup('/kg-explorer?do-type=SCHEMA,wpp%20table&bm=nphs1');
+    const { tableView } = await setup('/kg-explorer?do-type=SCHEMA&do-type=wpp%20table&bm=nphs1');
 
     expect(tableView.filterSelections()).toEqual({
       ...NO_SELECTIONS,
@@ -123,7 +123,7 @@ describe('KgExplorerPage', () => {
   });
 
   it('ignores query parameter values without a matching option', async () => {
-    const { tableView } = await setup('/kg-explorer?do-type=unknown&organ=kidney,lung');
+    const { tableView } = await setup('/kg-explorer?do-type=unknown&organ=kidney&organ=lung');
 
     expect(tableView.filterSelections()).toEqual({ ...NO_SELECTIONS, organs: [{ label: 'kidney' }] });
   });
@@ -153,7 +153,7 @@ describe('KgExplorerPage', () => {
     expect(currentQueryParams(context.router)).toEqual({
       q: 'kidney',
       'do-type': 'Schema',
-      organ: 'kidney,heart',
+      organ: ['kidney', 'heart'],
       bm: 'NPHS1',
     });
   });

@@ -50,36 +50,45 @@ const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
 ];
 
 /**
- * Writes filter options as one comma-separated query parameter value, encoding each option so labels that
- * contain commas survive the round trip.
+ * Writes filter options as a repeated query parameter, one instance per option. The router encodes each
+ * value, so labels with commas or spaces survive the round trip.
  *
  * @param options Selected option labels
- * @returns Query parameter value, or `null` to remove the parameter when nothing is selected
+ * @returns Query parameter values, or `null` to remove the parameter when nothing is selected
  */
-function stringifyOptions(options: string[]): string | null {
-  if (options.length === 0) {
-    return null;
-  }
-
-  return options.map((option) => encodeURIComponent(option)).join(',');
+function stringifyOptions(options: string[]): string[] | null {
+  return options.length > 0 ? options : null;
 }
 
 /**
- * Reads filter options from a comma-separated query parameter value
+ * Reads filter options from a query parameter that may be repeated
  *
- * @param value Query parameter value, `null` when the parameter is missing
+ * @param value Query parameter value; an array when the parameter is repeated, `null` when it is missing
  * @returns Option ids or labels, matched against the filter labels case-insensitively
  * @see stringifyOptions
  */
-function parseOptions(value: string | null): string[] {
-  return value ? value.split(',').map((label) => decodeURIComponent(label)) : [];
+function parseOptions(value: string | string[] | null): string[] {
+  if (value === null) {
+    return [];
+  }
+
+  return Array.isArray(value) ? value : [value];
 }
+
+/**
+ * Parse and stringify options shared by the filter query parameters. ngxtension types a parameter as a single
+ * string, but passes the router's arrays for repeated parameters through unchanged.
+ */
+const OPTIONS_PARAM = {
+  parse: parseOptions as (value: string | null) => string[],
+  stringify: stringifyOptions as unknown as (options: string[]) => string | null,
+};
 
 /**
  * Knowledge graph explorer table view of the WPP digital objects. The filter selections live in the query
  * parameters, so filtered views can be linked and survive a reload: `do-type` (digital object types), `organ`,
- * `as` (anatomical structures), `ct` (cell types), and `bm` (biomarkers). Each holds comma-separated options,
- * e.g. `/kg-explorer?do-type=wpp&organ=kidney,heart`.
+ * `as` (anatomical structures), `ct` (cell types), and `bm` (biomarkers). Each is repeated once per option,
+ * e.g. `/kg-explorer?do-type=wpp&organ=kidney&organ=heart`.
  */
 @Component({
   selector: 'wpp-kg-explorer-page',
@@ -102,34 +111,19 @@ export class KgExplorerPage {
   private readonly files = toSignal(inject(KgDataService).files$);
 
   /** Digital object types filter, from the `do-type` query parameter */
-  readonly #doType = linkedQueryParam('do-type', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  readonly #doType = linkedQueryParam('do-type', OPTIONS_PARAM);
 
   /** Organs filter, from the `organ` query parameter */
-  readonly #organ = linkedQueryParam('organ', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  readonly #organ = linkedQueryParam('organ', OPTIONS_PARAM);
 
   /** Anatomical structures filter, from the `as` query parameter */
-  readonly #anatomicalStructures = linkedQueryParam('as', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  readonly #anatomicalStructures = linkedQueryParam('as', OPTIONS_PARAM);
 
   /** Cell types filter, from the `ct` query parameter */
-  readonly #cellTypes = linkedQueryParam('ct', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  readonly #cellTypes = linkedQueryParam('ct', OPTIONS_PARAM);
 
   /** Biomarker types filter, from the `bm` query parameter */
-  readonly #biomarkerTypes = linkedQueryParam('bm', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  readonly #biomarkerTypes = linkedQueryParam('bm', OPTIONS_PARAM);
 
   /**
    * Table columns, created once so cell templates stay cached. Text columns grow to the design's maximum widths,
