@@ -26,6 +26,12 @@ const URINARY_SYSTEM: KgExplorerItem = {
   anatomicalStructures: ['renal cortex'],
   cellTypes: ['podocyte'],
   biomarkers: ['NPHS1'],
+  termIris: {
+    kidney: 'http://purl.obolibrary.org/obo/UBERON_0002113',
+    'renal cortex': 'http://purl.obolibrary.org/obo/UBERON_0001225',
+    podocyte: 'http://purl.obolibrary.org/obo/CL_0000653',
+    NPHS1: 'http://identifiers.org/hgnc/7908',
+  },
 };
 
 const HEART_SCHEMA: KgExplorerItem = {
@@ -41,6 +47,7 @@ const HEART_SCHEMA: KgExplorerItem = {
   anatomicalStructures: ['left ventricle'],
   cellTypes: ['cardiac muscle cell, ventricular'],
   biomarkers: ['TNNT2'],
+  termIris: { 'left ventricle': 'http://purl.obolibrary.org/obo/UBERON_0002084' },
 };
 
 /**
@@ -122,6 +129,19 @@ describe('KgExplorerPage', () => {
     });
   });
 
+  it('matches the query parameters to the option IRIs and CURIEs case-insensitively', async () => {
+    const { tableView } = await setup(
+      '/kg-explorer?as=uberon:0001225&ct=http://purl.obolibrary.org/obo/CL_0000653&bm=http://identifiers.org/hgnc/7908',
+    );
+
+    expect(tableView.filterSelections()).toEqual({
+      ...NO_SELECTIONS,
+      anatomicalStructures: [{ label: 'renal cortex' }],
+      cellTypes: [{ label: 'podocyte' }],
+      biomarkerTypes: [{ label: 'NPHS1' }],
+    });
+  });
+
   it('ignores query parameter values without a matching option', async () => {
     const { tableView } = await setup('/kg-explorer?do-type=unknown&organ=kidney&organ=lung');
 
@@ -141,7 +161,7 @@ describe('KgExplorerPage', () => {
     expect(screen.queryByRole('link', { name: 'Urinary system' })).not.toBeInTheDocument();
   });
 
-  it('writes the filter selections to the query parameters and keeps the others', async () => {
+  it('writes the filter selections to the query parameters, using IRIs without a CURIE prefix, and keeps the others', async () => {
     const context = await setup('/kg-explorer?organ=kidney&q=kidney');
 
     await selectFilters(context, {
@@ -154,7 +174,21 @@ describe('KgExplorerPage', () => {
       q: 'kidney',
       'do-type': 'Schema',
       organ: ['kidney', 'heart'],
-      bm: 'NPHS1',
+      bm: 'http://identifiers.org/hgnc/7908',
+    });
+  });
+
+  it('writes CURIEs for terms with a known IRI prefix, and labels for terms without an IRI', async () => {
+    const context = await setup('/kg-explorer');
+
+    await selectFilters(context, {
+      anatomicalStructures: [{ label: 'renal cortex' }, { label: 'left ventricle' }],
+      cellTypes: [{ label: 'podocyte' }, { label: 'cardiac muscle cell, ventricular' }],
+    });
+
+    expect(currentQueryParams(context.router)).toEqual({
+      as: ['UBERON:0001225', 'UBERON:0002084'],
+      ct: ['CL:0000653', 'cardiac muscle cell, ventricular'],
     });
   });
 
