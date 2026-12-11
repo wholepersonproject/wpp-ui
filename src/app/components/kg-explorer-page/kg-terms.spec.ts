@@ -80,6 +80,11 @@ describe('addKgTerms', () => {
     expect(item).toMatchObject({ anatomicalStructures: ['kidney'], cellTypes: ['podocyte'], biomarkers: ['NPHS1'] });
   });
 
+  it("adds the IRIs of each digital object's terms, keyed by label", () => {
+    const [item] = addKgTerms([row(URINARY_PURL)], terms, parseKgTermsIndex(INDEX_JSON));
+    expect(item.termIris).toEqual({ kidney: KIDNEY, podocyte: PODOCYTE, NPHS1 });
+  });
+
   it('gives digital objects missing from the index no terms', () => {
     const [item] = addKgTerms([row(SCHEMA_PURL)], terms, parseKgTermsIndex(INDEX_JSON));
     expect(item).toMatchObject({ anatomicalStructures: [], cellTypes: [], biomarkers: [] });
