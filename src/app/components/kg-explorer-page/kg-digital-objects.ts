@@ -43,6 +43,8 @@ export type KgDigitalObject = {
   typeId: string;
   /** Organs covered by the digital object */
   organs: string[];
+  /** Organ IRIs keyed by the organs' names, when the listing publishes them */
+  organIris: Record<string, string>;
   /** Organs as shown in the table: capitalized and sorted alphabetically, or `Multiple organs` when none are listed */
   organLabels: string[];
   /** Latest version */
@@ -152,6 +154,7 @@ function readDigitalObject(value: unknown, index: number): KgDigitalObject {
   const record = value as Record<string, unknown>;
   const id = readString(record, '@id', path);
   const organs = readStrings(record, 'organs', path);
+  const organIds = readStrings(record, 'organIds', path);
   const type = readString(record, 'doType', path);
   return {
     id,
@@ -161,6 +164,8 @@ function readDigitalObject(value: unknown, index: number): KgDigitalObject {
     type: TYPE_LABELS[type] ?? type,
     typeId: type,
     organs,
+    organIris:
+      organIds.length === organs.length ? Object.fromEntries(organs.map((organ, i) => [organ, organIds[i]])) : {},
     organLabels: organs.length > 0 ? organs.map(capitalize).sort((a, b) => a.localeCompare(b)) : ['Multiple organs'],
     version: readString(record, 'doVersion', path),
     versions: readStrings(record, 'versions', path),
