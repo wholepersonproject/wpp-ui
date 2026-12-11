@@ -37,8 +37,6 @@ export type KgExplorerItem = KgDigitalObject & {
   cellTypes: string[];
   /** Labels of the biomarkers in the digital object */
   biomarkers: string[];
-  /** IRIs of the digital object's anatomical structures, cell types, and biomarkers, keyed by their labels */
-  termIris: Record<string, string>;
 };
 
 /** Term categories published in `asctb_type` */
@@ -111,7 +109,7 @@ export function parseKgTermsIndex(value: unknown): KgTermsIndex {
  * @param items Digital objects
  * @param terms Terms with their labels and categories
  * @param index Index linking terms to digital objects
- * @returns Digital objects with their anatomical structures, cell types, and biomarkers, and those terms' IRIs
+ * @returns Digital objects with their anatomical structures, cell types, and biomarkers
  */
 export function addKgTerms(items: KgDigitalObject[], terms: KgTerm[], index: KgTermsIndex): KgExplorerItem[] {
   const termsByIri = new Map(terms.map((term) => [term.iri, term]));
@@ -132,7 +130,6 @@ export function addKgTerms(items: KgDigitalObject[], terms: KgTerm[], index: KgT
       anatomicalStructures: labels('AS'),
       cellTypes: labels('CT'),
       biomarkers: labels('BM'),
-      termIris: Object.fromEntries(itemTerms.map((term) => [term.label, term.iri])),
     };
   });
 }

@@ -66,7 +66,7 @@ export const appRoutes: Route[] = [
     },
   },
   // TODO(#88): title the Knowledge Graph Explorer routes and list them in the sitemap, as noted on #92
-  // Filter selections are kept in repeated query parameters, e.g. `/kg-explorer?do-type=wpp&organ=kidney&organ=heart`
+  // Filter selections are kept in comma-separated query parameters, e.g. `/kg-explorer?do-type=wpp&organ=kidney,heart`
   {
     path: 'kg-explorer',
     pathMatch: 'full',
