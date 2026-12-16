@@ -151,8 +151,8 @@ content:
     content:
       - type: markdown
         data: |
-          This user interface lets users select one or more than 1000 anatomical structures to
-          explore relevant existing computational models on [BioModels](https://www.biomodels.org),
+          The HRA Computational Model Atlas lets users select from more than 1,000 anatomical structures to
+          find relevant computational models from [BioModels](https://www.biomodels.org),
           [Physiome](https://models.physiomeproject.org), and [PhysioNet](https://physionet.org).
       - type: button
         text: Use app
