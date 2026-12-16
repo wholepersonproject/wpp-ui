@@ -1,9 +1,9 @@
 distribute-on:
-  default: 3 linux-medium-js
+  default: 3 linux-medium-js-full-history
 
 assignment-rules:
   - targets:
       - test
     run-on:
-      - agent: linux-medium-js
+      - agent: linux-medium-js-full-history
         parallelism: 1
