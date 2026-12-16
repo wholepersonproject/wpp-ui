@@ -15,6 +15,11 @@ const URINARY_SYSTEM = {
   biomarker_count: '3',
   doVersion: 'v0.20261028',
   organs: ['ureter', 'urinary bladder', 'kidney'],
+  organIds: [
+    'http://purl.obolibrary.org/obo/UBERON_0000056',
+    'http://purl.obolibrary.org/obo/UBERON_0001255',
+    'http://purl.obolibrary.org/obo/UBERON_0002113',
+  ],
   title: 'Whole Person Physiome (WPP) table for urinary system',
   doType: 'wpp',
   lastUpdated: '2026-10-28',
@@ -46,6 +51,11 @@ describe('parseKgDigitalObjects', () => {
         type: 'WPP table',
         typeId: 'wpp',
         organs: ['ureter', 'urinary bladder', 'kidney'],
+        organIris: {
+          ureter: 'http://purl.obolibrary.org/obo/UBERON_0000056',
+          'urinary bladder': 'http://purl.obolibrary.org/obo/UBERON_0001255',
+          kidney: 'http://purl.obolibrary.org/obo/UBERON_0002113',
+        },
         organLabels: ['Kidney', 'Ureter', 'Urinary bladder'],
         version: 'v0.20261028',
         versions: ['draft', 'v0.20261028'],
@@ -61,9 +71,18 @@ describe('parseKgDigitalObjects', () => {
 
     expect(row?.organs).toEqual([]);
     expect(row?.organLabels).toEqual(['Multiple organs']);
+    expect(row?.organIris).toEqual({});
     expect(row?.cellCount).toBeUndefined();
     expect(row?.biomarkerCount).toBeUndefined();
     expect(row?.type).toBe('Schema');
+  });
+
+  it('gives organs no IRIs when the organ IRIs do not line up with the organs', () => {
+    const [row] = parseKgDigitalObjects({
+      '@graph': [{ ...URINARY_SYSTEM, organIds: URINARY_SYSTEM.organIds.slice(1) }],
+    });
+
+    expect(row?.organIris).toEqual({});
   });
 
   it('capitalizes organ labels', () => {

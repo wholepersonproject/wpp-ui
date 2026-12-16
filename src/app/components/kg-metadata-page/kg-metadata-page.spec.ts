@@ -20,6 +20,7 @@ const URINARY_SYSTEM: KgDigitalObject = {
   type: 'WPP table',
   typeId: 'wpp',
   organs: ['kidney'],
+  organIris: {},
   organLabels: ['Kidney'],
   version: 'v0.20261028',
   versions: ['draft', 'v0.20261028'],

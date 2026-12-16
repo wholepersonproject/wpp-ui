@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { SearchListOption } from '@atlasng/design-system/search-list';
 import type { SortPropDir } from '@atlasng/design-system/table';
 import {
@@ -15,9 +16,9 @@ import {
   KgExplorerTableViewConfig,
   kgExplorerTextColumn,
 } from '@atlasng/kg-explorer';
-import { linkedQueryParam } from 'ngxtension/linked-query-param';
 import { FileDownloadService } from '../../file-download.service';
 import { SiteFooter } from '../site-footer/site-footer';
+import { compactIri } from './kg-curies';
 import { KgDataService } from './kg-data.service';
 import { getKgFileName, getKgFileUrl, KG_GRAPH_FORMATS, KgFileFormat } from './kg-digital-objects';
 import { KG_EXPLORER_FILTERS_DOCK_BREAKPOINT, KgExplorerFiltersService } from './kg-explorer-filters.service';
@@ -49,37 +50,41 @@ const FILTERS: KgExplorerFilter<KgExplorerItem>[] = [
   { id: 'biomarkerTypes', label: 'Biomarker types', dialogTitle: 'Biomarker filters', field: 'biomarkers' },
 ];
 
-/**
- * Writes filter options as one comma-separated query parameter value, encoding each option so labels that
- * contain commas survive the round trip.
- *
- * @param options Selected option labels
- * @returns Query parameter value, or `null` to remove the parameter when nothing is selected
- */
-function stringifyOptions(options: string[]): string | null {
-  if (options.length === 0) {
-    return null;
-  }
-
-  return options.map((option) => encodeURIComponent(option)).join(',');
-}
+/** Query parameter of each filter, keyed by filter id */
+const FILTER_QUERY_PARAMS: Record<string, string> = {
+  type: 'do-type',
+  organs: 'organ',
+  anatomicalStructures: 'as',
+  cellTypes: 'ct',
+  biomarkerTypes: 'bm',
+};
 
 /**
- * Reads filter options from a comma-separated query parameter value
- *
- * @param value Query parameter value, `null` when the parameter is missing
- * @returns Option ids or labels, matched against the filter labels case-insensitively
- * @see stringifyOptions
+ * Reads the IRI of a filter option from a digital object. Digital object types have none; they are written and
+ * matched by their id instead.
  */
-function parseOptions(value: string | null): string[] {
-  return value ? value.split(',').map((label) => decodeURIComponent(label)) : [];
+const FILTER_OPTION_IRIS: Record<string, (item: KgExplorerItem, label: string) => string | undefined> = {
+  organs: (item, label) => item.organIris[label],
+  anatomicalStructures: (item, label) => item.termIris[label],
+  cellTypes: (item, label) => item.termIris[label],
+  biomarkerTypes: (item, label) => item.termIris[label],
+};
+
+/** Option lookups of one filter, built from the digital objects */
+interface FilterOptionIds {
+  /** Option labels keyed by the lowercase forms of the values that select them in the URL */
+  labelsByIds: Map<string, string>;
+  /** Query parameter value of each option label */
+  idsByLabels: Map<string, string>;
 }
 
 /**
  * Knowledge graph explorer table view of the WPP digital objects. The filter selections live in the query
  * parameters, so filtered views can be linked and survive a reload: `do-type` (digital object types), `organ`,
- * `as` (anatomical structures), `ct` (cell types), and `bm` (biomarkers). Each holds comma-separated options,
- * e.g. `/kg-explorer?do-type=wpp&organ=kidney,heart`.
+ * `as` (anatomical structures), `ct` (cell types), and `bm` (biomarkers). Each is repeated once per option,
+ * e.g. `/kg-explorer?do-type=wpp&organ=UBERON:0002113&ct=CL:0000653`. Digital object types are written and read by
+ * their id (`wpp`). Other options are written as CURIEs when they have one, else as IRIs, else as labels; any of the
+ * three is read back, ignoring case.
  */
 @Component({
   selector: 'wpp-kg-explorer-page',
@@ -101,35 +106,14 @@ export class KgExplorerPage {
   /** Files of each digital object by IRI, loaded after the table renders */
   private readonly files = toSignal(inject(KgDataService).files$);
 
-  /** Digital object types filter, from the `do-type` query parameter */
-  readonly #doType = linkedQueryParam('do-type', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  /** Route whose query parameters hold the filter selections */
+  readonly #route = inject(ActivatedRoute);
 
-  /** Organs filter, from the `organ` query parameter */
-  readonly #organ = linkedQueryParam('organ', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  /** Updates the query parameters when the filter selections change */
+  readonly #router = inject(Router);
 
-  /** Anatomical structures filter, from the `as` query parameter */
-  readonly #anatomicalStructures = linkedQueryParam('as', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
-
-  /** Cell types filter, from the `ct` query parameter */
-  readonly #cellTypes = linkedQueryParam('ct', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
-
-  /** Biomarker types filter, from the `bm` query parameter */
-  readonly #biomarkerTypes = linkedQueryParam('bm', {
-    parse: parseOptions,
-    stringify: stringifyOptions,
-  });
+  /** Current query parameters */
+  readonly #queryParamMap = toSignal(this.#route.queryParamMap, { requireSync: true });
 
   /**
    * Table columns, created once so cell templates stay cached. Text columns grow to the design's maximum widths,
@@ -174,28 +158,28 @@ export class KgExplorerPage {
   /** Filter menu definitions */
   readonly filters: KgExplorerFilter<KgExplorerItem>[] = FILTERS;
 
-  /** Option labels of each filter keyed by their lowercase form, plus `wpp` for the WPP table type */
-  readonly #filterLabelsByIds = computed(() => {
-    const result: Record<string, Map<string, string>> = {};
+  /** Option lookups of each filter, keyed by filter id */
+  readonly #filterOptionIds = computed(() => {
+    const result: Record<string, FilterOptionIds> = {};
     for (const filter of this.filters) {
-      result[filter.id] = this.#getFilterLabelsByIds(filter);
+      result[filter.id] = this.#getFilterOptionIds(filter);
     }
-
-    // The `kg-explorer/wpp` redirect names the type by its id rather than its label
-    result['type'].set('wpp', 'WPP table');
 
     return result;
   });
 
   /** Filter selections read from the query parameters; options matching no digital object are dropped */
   protected readonly filterSelections = computed((): KgExplorerFilterSelections => {
-    return {
-      type: this.#getFilterOptionsByIds(this.#doType(), 'type'),
-      organs: this.#getFilterOptionsByIds(this.#organ(), 'organs'),
-      anatomicalStructures: this.#getFilterOptionsByIds(this.#anatomicalStructures(), 'anatomicalStructures'),
-      cellTypes: this.#getFilterOptionsByIds(this.#cellTypes(), 'cellTypes'),
-      biomarkerTypes: this.#getFilterOptionsByIds(this.#biomarkerTypes(), 'biomarkerTypes'),
-    };
+    const queryParamMap = this.#queryParamMap();
+    const selections: KgExplorerFilterSelections = {};
+    for (const filter of this.filters) {
+      selections[filter.id] = this.#getFilterOptionsByIds(
+        queryParamMap.getAll(FILTER_QUERY_PARAMS[filter.id]),
+        filter.id,
+      );
+    }
+
+    return selections;
   });
 
   /** Table view configuration */
@@ -221,17 +205,20 @@ export class KgExplorerPage {
 
   /**
    * Writes the filter selections to the query parameters when the user changes them in the table view, which then
-   * updates {@link filterSelections}. Filters without a selection are removed from the URL and other query
+   * updates {@link filterSelections}. Options are written as described in {@link KgExplorerPage}. Filters without a selection are removed from the URL and other query
    * parameters are kept.
    *
    * @param selections Selected options of each filter, keyed by filter id
    */
   protected updateFilterSelections(selections: KgExplorerFilterSelections): void {
-    this.#doType.set((selections['type'] ?? []).map((option) => option.label));
-    this.#organ.set((selections['organs'] ?? []).map((option) => option.label));
-    this.#anatomicalStructures.set((selections['anatomicalStructures'] ?? []).map((option) => option.label));
-    this.#cellTypes.set((selections['cellTypes'] ?? []).map((option) => option.label));
-    this.#biomarkerTypes.set((selections['biomarkerTypes'] ?? []).map((option) => option.label));
+    const queryParams: Params = {};
+    for (const filter of this.filters) {
+      const { idsByLabels } = this.#filterOptionIds()[filter.id];
+      const ids = (selections[filter.id] ?? []).map((option) => idsByLabels.get(option.label) ?? option.label);
+      queryParams[FILTER_QUERY_PARAMS[filter.id]] = ids.length > 0 ? ids : null;
+    }
+
+    void this.#router.navigate([], { relativeTo: this.#route, queryParams, queryParamsHandling: 'merge' });
   }
 
   /**
@@ -248,42 +235,53 @@ export class KgExplorerPage {
   }
 
   /**
-   * Collects the option labels of a filter from the digital objects
+   * Collects the options of a filter from the digital objects, with the values that select them in the URL: the
+   * type id for digital object types, else the label, IRI, and CURIE
    *
    * @param filter Filter whose field holds the labels
-   * @returns Labels keyed by their lowercase form
+   * @returns Option lookups of the filter
    */
-  #getFilterLabelsByIds(filter: KgExplorerFilter<KgExplorerItem>): Map<string, string> {
-    const labelsById = new Map<string, string>();
+  #getFilterOptionIds(filter: KgExplorerFilter<KgExplorerItem>): FilterOptionIds {
+    const labelsByIds = new Map<string, string>();
+    const idsByLabels = new Map<string, string>();
     const field = filter.field as keyof KgExplorerItem;
+    const getIri = FILTER_OPTION_IRIS[filter.id];
     for (const item of this.data()) {
       const value = item[field];
-      if (Array.isArray(value)) {
-        for (const label of value) {
-          const id = String(label).toLowerCase();
-          labelsById.set(id, String(label));
+      const labels = Array.isArray(value) ? value.map(String) : value !== undefined ? [String(value)] : [];
+      for (const label of labels) {
+        if (filter.id === 'type') {
+          labelsByIds.set(item.typeId.toLowerCase(), label);
+          idsByLabels.set(label, item.typeId);
+          continue;
         }
-      } else if (value !== undefined) {
-        const id = String(value).toLowerCase();
-        labelsById.set(id, String(value));
+
+        const iri = getIri?.(item, label);
+        const curie = iri ? compactIri(iri) : undefined;
+        for (const id of [label, iri, curie]) {
+          if (id) {
+            labelsByIds.set(id.toLowerCase(), label);
+          }
+        }
+        idsByLabels.set(label, curie ?? iri ?? label);
       }
     }
 
-    return labelsById;
+    return { labelsByIds, idsByLabels };
   }
 
   /**
    * Converts query parameter values to the options of a filter
    *
-   * @param ids Values from the query parameter, matched case-insensitively
+   * @param ids Type ids, labels, IRIs, or CURIEs from the query parameter, matched case-insensitively
    * @param filterId Id of the filter
    * @returns Options of the matching labels, skipping values without one
    */
   #getFilterOptionsByIds(ids: string[], filterId: string): SearchListOption[] {
-    const labelsById = this.#filterLabelsByIds()[filterId];
+    const { labelsByIds } = this.#filterOptionIds()[filterId];
     const options: SearchListOption[] = [];
     for (const id of ids) {
-      const label = labelsById.get(id.toLowerCase());
+      const label = labelsByIds.get(id.toLowerCase());
       if (label) {
         options.push({ label });
       }
