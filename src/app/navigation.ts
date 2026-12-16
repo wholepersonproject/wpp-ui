@@ -1,11 +1,14 @@
-import type { HeaderShellNavigationItem } from '@atlasng/labs/header-shell';
+import type { HeaderShellNavigationItem } from '@atlasng/design-system/header-shell';
 
+/** Link to the contact section of the about page */
 const CONTACT_ITEM = {
   id: 'contact',
   label: 'Contact us',
   link: { command: '/about', fragment: 'contact-us' },
+  divider: true,
 } satisfies HeaderShellNavigationItem;
 
+/** Pages linked from the header and the left drawer */
 export const PRIMARY_NAVIGATION_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'home', label: 'Home', link: '/', icon: 'home' },
   { id: 'about', label: 'About', link: '/about', icon: 'info' },
@@ -26,12 +29,13 @@ export const PRIMARY_NAVIGATION_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'events', label: 'Events', link: '/events', icon: 'event' },
 ];
 
+/** Apps and links in the right drawer */
 export const APP_MENU_ITEMS: readonly HeaderShellNavigationItem[] = [
   { id: 'home', label: 'Home', link: '/' },
   {
     id: 'kg-explorer',
     label: 'Knowledge Graph Explorer',
-    link: 'https://kg.wholepersonphysiome.org',
+    link: '/kg-explorer',
   },
   {
     id: 'multiscale-model-explorer',
@@ -59,3 +63,6 @@ export function createLocalNavigationItems(
 ): HeaderShellNavigationItem[] {
   return [...navigationItems, { ...CONTACT_ITEM, icon: 'mail' }];
 }
+
+/** Social media buttons shown in the drawers and footer */
+export const SOCIAL_MEDIA_IDS: readonly string[] = ['youtube', 'github', 'bluesky', 'x'];

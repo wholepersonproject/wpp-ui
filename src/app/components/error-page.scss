@@ -1,0 +1,11 @@
+@use '@atlasng/design-system' as ds;
+
+:host {
+  display: block;
+  // Fills the window below the 3.5rem header
+  @include ds.error-page-overrides(
+    (
+      min-height: calc(100dvh - 3.5rem),
+    )
+  );
+}

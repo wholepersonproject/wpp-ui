@@ -1,10 +1,17 @@
 import { ViewportScroller } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, TitleStrategy, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import {
+  provideRouter,
+  TitleStrategy,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { provideAnalytics } from '@atlasng/analytics';
 import { withDefaultBackend } from '@atlasng/analytics/default-backend';
 import { provideLinkHandler, withRouterHandler } from '@atlasng/common';
+import { provideAngIcons } from '@atlasng/design-system/icons';
 import {
   provideSocialMediaButtons,
   SocialMediaButtonDefinition,
@@ -13,6 +20,7 @@ import { provideMarkdown } from 'ngx-markdown';
 import { appRoutes } from './app.routes';
 import { DrawerViewportScroller } from './drawer-viewport-scroller';
 import { provideLastModifiedDates } from './last-modified-dates';
+import { showServerErrorPage } from './navigation-error-handler';
 import { PageTitleStrategy } from './page-title-strategy';
 
 // Social media button definitions for the application
@@ -54,6 +62,7 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
         scrollPositionRestoration: 'enabled',
       }),
+      withNavigationErrorHandler(showServerErrorPage),
     ),
     { provide: ViewportScroller, useClass: DrawerViewportScroller },
     { provide: TitleStrategy, useClass: PageTitleStrategy },
@@ -66,5 +75,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideLinkHandler(withRouterHandler()),
     provideLastModifiedDates(),
+    provideAngIcons(),
   ],
 };
