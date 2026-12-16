@@ -1,0 +1,35 @@
+# Material Symbols glyphs kept in public/media/material-symbols-rounded.woff2, one per line.
+# After editing, run `npx nx run wpp-ui:extract-material-icons` and commit the font.
+add
+apps
+arrow_right_alt
+arrow_upward_alt
+bar_chart
+cancel
+check_circle
+close
+content_copy
+dangerous
+database
+description
+download
+error
+event
+expand_less
+expand_more
+help
+home
+info
+link
+mail
+menu
+newspaper
+open_in_new
+place # location_on
+public
+quick_reference
+remove
+search
+timeline
+tune
+warning

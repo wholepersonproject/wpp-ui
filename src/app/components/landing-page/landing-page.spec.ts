@@ -4,7 +4,7 @@ import { LandingPage, LandingPageContent } from './landing-page';
 
 const data: LandingPageContent = {
   splash: {
-    backgroundImageUrl: './home-splash.png',
+    backgroundImageUrl: './home-splash.webp',
     title: 'Let’s map and model human physiology',
     description: 'Landing-page description.',
     funder: 'Funded by the National Institutes of Health',
@@ -39,14 +39,8 @@ describe('LandingPage', () => {
     const element = fixture.nativeElement as HTMLElement;
     const splash = element.querySelector<HTMLElement>('.landing-page');
 
-    expect(element.querySelector('h1')?.textContent).toContain(
-      data.splash.title,
-    );
-    expect(splash?.style.backgroundImage).toContain(
-      data.splash.backgroundImageUrl,
-    );
-    expect(element.querySelector('h2')?.textContent).toContain(
-      data.newsAndEvents.title,
-    );
+    expect(element.querySelector('h1')?.textContent).toContain(data.splash.title);
+    expect(splash?.style.backgroundImage).toContain(data.splash.backgroundImageUrl);
+    expect(element.querySelector('h2')?.textContent).toContain(data.newsAndEvents.title);
   });
 });
