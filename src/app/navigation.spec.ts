@@ -33,15 +33,22 @@ describe('navigation', () => {
     expect(contactItem).not.toHaveProperty('icon');
   });
 
-  it('lists apps alphabetically between the home and contact links', () => {
-    const labels = APP_MENU_ITEMS.map((item) => item.label);
-    const appLabels = labels.slice(1, -1);
-
-    expect(labels[0]).toBe('Home');
-    expect(appLabels).toEqual([...appLabels].sort((a, b) => a.localeCompare(b)));
+  it('lists apps in Visualizations page order between the home and contact links', () => {
+    expect(APP_MENU_ITEMS.map((item) => item.label)).toEqual([
+      'Home',
+      'Viziome',
+      'HRA Computational Model Atlas',
+      'Multiscale Model Explorer',
+      'Knowledge Graph Explorer',
+      'Contact us',
+    ]);
   });
 
   it.each([
+    [
+      'hra-computational-model-atlas',
+      'https://vivarium-collective.github.io/viva-human-atlas/workbench/studies/hra-atlas-browser/viz/atlas/index.html',
+    ],
     ['multiscale-model-explorer', 'https://wholepersonproject.github.io/wpp-eui-experiment/'],
     ['viziome', 'https://cdn.wholepersonphysiome.org/viziome/'],
   ])('opens %s in a new tab', (id, link) => {
