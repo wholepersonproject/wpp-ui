@@ -39,6 +39,8 @@ interface ButtonContent {
   route: string;
   icon?: string;
   download?: boolean;
+  /** Opens the link in a new tab */
+  newTab?: boolean;
 }
 
 interface ImageContent {
