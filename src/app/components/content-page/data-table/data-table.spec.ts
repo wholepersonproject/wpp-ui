@@ -1,6 +1,10 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Table } from '@atlasng/design-system/table';
 import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableContent, TableRow, TableService } from '../table-service';
 import { DataTable, TOTALS_ROW_LABEL } from './data-table';
@@ -43,10 +47,13 @@ class FixedSizeResizeObserver {
   }
 }
 
-async function setup(tableContent: TableContent = content) {
+async function setup(tableContent: TableContent = content, { phone = false } = {}) {
   await TestBed.configureTestingModule({
     imports: [DataTable],
-    providers: [{ provide: TableService, useValue: { getTableRows: () => rows } }],
+    providers: [
+      { provide: TableService, useValue: { getTableRows: () => rows } },
+      { provide: BreakpointObserver, useValue: { observe: () => of({ matches: phone, breakpoints: {} }) } },
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(DataTable);
@@ -66,7 +73,14 @@ async function setup(tableContent: TableContent = content) {
     await fixture.whenStable();
   };
 
-  return { fixture, getNotes, clickHeader };
+  /** Minimum width of each column passed to the table */
+  const getMinWidths = () =>
+    fixture.debugElement
+      .query(By.directive(Table))
+      .componentInstance.columns()
+      .map((column: { minWidth?: number }) => column.minWidth);
+
+  return { fixture, getNotes, clickHeader, getMinWidths };
 }
 
 describe('DataTable', () => {
@@ -138,5 +152,17 @@ describe('DataTable', () => {
 
     await clickHeader('Count');
     expect(getNotes()).toEqual(['first', 'second', 'third']);
+  });
+
+  it('keeps sticky columns at least 240px wide above phone widths', async () => {
+    const { getMinWidths } = await setup();
+
+    expect(getMinWidths()).toEqual([240, 132, 132]);
+  });
+
+  it('narrows sticky columns to 160px on phones', async () => {
+    const { getMinWidths } = await setup(content, { phone: true });
+
+    expect(getMinWidths()).toEqual([160, 132, 132]);
   });
 });
