@@ -69,4 +69,14 @@ describe('ContentPage', () => {
 
     expect(permissionsManager.updatePermissions).toHaveBeenCalledOnce();
   });
+
+  it('opens a button link in a new tab only when newTab is set', async () => {
+    await renderPage([
+      { type: 'button', text: 'Use app', route: 'https://example.com/app' },
+      { type: 'button', text: 'View in 3D', route: 'https://example.com/3d', newTab: true },
+    ]);
+
+    expect(screen.getByRole('link', { name: 'Use app' })).not.toHaveAttribute('target');
+    expect(screen.getByRole('link', { name: 'View in 3D' })).toHaveAttribute('target', '_blank');
+  });
 });

@@ -141,8 +141,10 @@ ang-grid-container {
   $gap: 3rem;
 
   gap: $gap;
-  // Columns span at least a third of the row, so it holds three at most
-  grid-template-columns: repeat(auto-fit, minmax(max(17rem, calc((100% - 2 * #{$gap}) / 3)), 1fr));
+  // Columns span at least a third of the row, so it holds three at most.
+  // auto-fill keeps empty columns, so a lone card isn't stretched across the row and centered
+  // (https://github.com/cns-iu/AtlasNG/issues/741).
+  grid-template-columns: repeat(auto-fill, minmax(max(17rem, calc((100% - 2 * #{$gap}) / 3)), 1fr));
 }
 
 ang-basic-profile-card {
