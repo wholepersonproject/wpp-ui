@@ -44,6 +44,9 @@ jobs:
         timeout-minutes: 30
         run: npx nx run-many -t build
 
+      - name: Date content pages
+        run: npx nx run wpp-ui:last-modified-dates
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
         with:

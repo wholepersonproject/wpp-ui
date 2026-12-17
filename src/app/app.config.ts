@@ -1,5 +1,5 @@
 import { ViewportScroller } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   provideRouter,
@@ -18,7 +18,9 @@ import {
 } from '@atlasng/design-system/buttons/social-media-button';
 import { provideMarkdown } from 'ngx-markdown';
 import { appRoutes } from './app.routes';
+import { dataLastModifiedInterceptor } from './data-last-modified-dates';
 import { DrawerViewportScroller } from './drawer-viewport-scroller';
+import { provideLastModifiedDates } from './last-modified-dates';
 import { showServerErrorPage } from './navigation-error-handler';
 import { PageTitleStrategy } from './page-title-strategy';
 
@@ -53,6 +55,7 @@ const SOCIAL_MEDIA_DEFS: SocialMediaButtonDefinition[] = [
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withInterceptors([dataLastModifiedInterceptor])),
     provideMarkdown({ loader: HttpClient }),
     provideRouter(
       appRoutes,
@@ -73,6 +76,7 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideLinkHandler(withRouterHandler()),
+    provideLastModifiedDates(),
     provideAngIcons(),
   ],
 };

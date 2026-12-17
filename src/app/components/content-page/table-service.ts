@@ -1,5 +1,7 @@
-import { Service, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service, signal } from '@angular/core';
 import { parse } from 'papaparse';
+import { firstValueFrom } from 'rxjs';
 
 /** Column configuration for a table loaded from a page's YAML file */
 export interface TableColumnConfig {
@@ -30,6 +32,8 @@ export interface TableContent {
 
 @Service()
 export class TableService {
+  private readonly http = inject(HttpClient);
+
   /** Loaded table rows keyed by CSV URL */
   protected readonly tableRowsByUrl = signal<Partial<Record<string, TableRow[]>>>({});
 
@@ -65,20 +69,24 @@ export class TableService {
     return this.tableRowsByUrl()[tableContent.url] ?? [];
   }
 
-  private fetchCsvTableRows(tableContent: TableContent): Promise<TableRow[]> {
+  /**
+   * Loads and parses a table's CSV file. The file loads through `HttpClient` rather than papaparse's own download
+   * so that `dataLastModifiedInterceptor` records its date.
+   *
+   * @param tableContent Table to load
+   * @returns The parsed rows
+   */
+  private async fetchCsvTableRows(tableContent: TableContent): Promise<TableRow[]> {
     const numericColumns = new Set(
       tableContent.columns.filter((column) => column.numeric).map((column) => column.column),
     );
+    const csv = await firstValueFrom(this.http.get(tableContent.url, { responseType: 'text' }));
 
-    return new Promise((resolve) => {
-      parse<TableRow>(tableContent.url, {
-        download: true,
-        header: true,
-        skipEmptyLines: 'greedy',
-        transform: (value) => value.trim(),
-        dynamicTyping: (field) => numericColumns.has(String(field)),
-        complete: (result) => resolve(result.data),
-      });
-    });
+    return parse<TableRow>(csv, {
+      header: true,
+      skipEmptyLines: 'greedy',
+      transform: (value) => value.trim(),
+      dynamicTyping: (field) => numericColumns.has(String(field)),
+    }).data;
   }
 }

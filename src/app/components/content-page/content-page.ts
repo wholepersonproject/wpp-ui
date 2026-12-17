@@ -2,15 +2,18 @@ import { coerceArray } from '@angular/cdk/coercion';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
 import { Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { BasicProfileCard } from '@atlasng/design-system/cards/basic-profile-card';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
+import { LastModified, LastModifiedDates } from '@atlasng/design-system/content/last-modified';
 import { Notice, NoticeVariant } from '@atlasng/design-system/indicators/notice';
 import { YouTubePlayer, YouTubePlayerEnableRequest } from '@atlasng/design-system/youtube-player';
 import { GridContainer } from '@atlasng/labs/grid-container';
 import { MarkdownModule } from 'ngx-markdown';
+import { DataLastModifiedDates, latestDate } from '../../data-last-modified-dates';
 import { Visualization } from '../visualization/visualization';
 import { ActiveSectionService } from './active-section-service';
 import { ContentCardGrid, ContentCardGridContent } from './content-card-grid/content-card-grid';
@@ -118,6 +121,7 @@ interface ContentPageData {
     BasicProfileCard,
     ContentCardGrid,
     EmailContact,
+    LastModified,
   ],
   templateUrl: './content-page.html',
   styleUrl: './content-page.scss',
@@ -130,12 +134,22 @@ export class ContentPage {
   readonly activeSectionService = inject(ActiveSectionService);
   readonly tableService = inject(TableService);
   private readonly permissionsManager = inject(AnalyticsPermissionsManager);
+  private readonly lastModifiedDates = inject(LastModifiedDates);
+  private readonly dataLastModifiedDates = inject(DataLastModifiedDates);
+
+  /** Router URL the page opened at, under which the dates of the data files it loads are recorded */
+  private readonly pageUrl = inject(Router).url;
 
   /** Content data */
   protected readonly content = computed(() => coerceArray(this.data().content));
 
   /** All nested sections flattened into a single list */
   protected readonly flattenedSections = computed(() => this.flattenSectionContent(this.content()));
+
+  /** When the page or the data it loaded last changed, whichever is later */
+  protected readonly lastModifiedDate = computed(() =>
+    latestDate([this.lastModifiedDates.current(), this.dataLastModifiedDates.get(this.pageUrl)]),
+  );
 
   constructor() {
     effect(() => {

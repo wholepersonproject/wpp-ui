@@ -1,14 +1,17 @@
+import { Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
+import { LastModifiedDates } from '@atlasng/design-system/content/last-modified';
 import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { provideMarkdown } from 'ngx-markdown';
 import { describe, expect, it, vi } from 'vitest';
+import { DataLastModifiedDates } from '../../data-last-modified-dates';
 import { ContentPage } from './content-page';
 
 /** Renders a content page with a single section holding the given content blocks. */
-async function renderPage(content: Record<string, unknown>[]): Promise<void> {
+async function renderPage(content: Record<string, unknown>[], providers: Provider[] = []): Promise<void> {
   await TestBed.configureTestingModule({
     imports: [ContentPage],
     providers: [
@@ -18,6 +21,7 @@ async function renderPage(content: Record<string, unknown>[]): Promise<void> {
         provide: AnalyticsPermissionsManager,
         useValue: { permissions: () => ({ isCategoryEnabled: () => false }), updatePermissions: vi.fn() },
       },
+      ...providers,
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(ContentPage);
@@ -68,5 +72,17 @@ describe('ContentPage', () => {
     await userEvent.click(enableButton);
 
     expect(permissionsManager.updatePermissions).toHaveBeenCalledOnce();
+  });
+
+  it("shows the data's date when the data changed after the page", async () => {
+    await renderPage(
+      [],
+      [
+        { provide: LastModifiedDates, useValue: { current: signal(new Date(2026, 9, 21)) } },
+        { provide: DataLastModifiedDates, useValue: { get: () => new Date(2026, 11, 1) } },
+      ],
+    );
+
+    expect(screen.getByText('December 1, 2026')).toBeVisible();
   });
 });
