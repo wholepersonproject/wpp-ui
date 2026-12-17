@@ -1,10 +1,13 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { within } from '@testing-library/angular';
+import type { Loader } from 'vega';
 import embed, { EmbedOptions, Result } from 'vega-embed';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Visualization } from './visualization';
 
-vi.mock('vega-embed', () => ({ default: vi.fn() }));
+vi.mock('vega-embed', () => ({ default: vi.fn(), vega: { loader: () => ({}) } }));
 
 const url = 'assets/chart.vl.json';
 
@@ -34,7 +37,10 @@ function stubMatchMedia(matches: boolean) {
 
 /** Creates the component and waits for vega-embed to be called */
 async function setup() {
-  await TestBed.configureTestingModule({ imports: [Visualization] }).compileComponents();
+  await TestBed.configureTestingModule({
+    imports: [Visualization],
+    providers: [provideHttpClient(), provideHttpClientTesting()],
+  }).compileComponents();
   const fixture = TestBed.createComponent(Visualization);
   fixture.componentRef.setInput('url', url);
   fixture.detectChanges();
@@ -65,6 +71,16 @@ describe('Visualization', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('loads the spec and its data through HttpClient', async () => {
+    const { options } = await setup();
+    const dataUrl = 'https://cdn.example.org/data.csv';
+
+    const data = (options.loader as Loader).http(dataUrl, {});
+    TestBed.inject(HttpTestingController).expectOne(dataUrl).flush('a,b');
+
+    await expect(data).resolves.toBe('a,b');
   });
 
   it('colors the chart from the theme tokens', async () => {

@@ -11,7 +11,7 @@
       "executor": "@atlasng/nx-plugin:last-modified-dates",
       "cache": false,
       "options": {
-        "outputFile": "public/last-modified.json",
+        "outputFile": "dist/wpp-ui/browser/last-modified.json",
         "pages": [
           {
             "route": "/about",
@@ -45,7 +45,6 @@
       }
     },
     "build": {
-      "dependsOn": ["last-modified-dates", "^build"],
       "executor": "@nx/angular:application",
       "options": {
         "baseHref": "/",
@@ -81,9 +80,7 @@
         "command": "npx pyftsubset node_modules/@fontsource-variable/material-symbols-rounded/files/material-symbols-rounded-latin-fill-normal.woff2 --output-file=public/media/material-symbols-rounded.woff2 --flavor=woff2 --text=abcdefghijklmnopqrstuvwxyz0123456789_ --glyphs-file=tools/material-symbols-icons.txt --layout-features=rlig --no-layout-closure"
       }
     },
-    "serve": {
-      "dependsOn": ["last-modified-dates"]
-    },
+    "serve": {},
     "serve-static": {},
     "test": {
       "options": {

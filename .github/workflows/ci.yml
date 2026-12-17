@@ -88,6 +88,10 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
+      - name: Date content pages
+        if: steps.check-build.outputs.exists == 'true' && !cancelled()
+        run: npx nx run wpp-ui:last-modified-dates --no-agents
+
       - name: Deploy preview
         if: steps.check-build.outputs.exists == 'true' && !cancelled()
         uses: ./.github/actions/deploy-preview

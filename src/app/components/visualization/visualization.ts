@@ -1,5 +1,7 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { firstValueFrom } from 'rxjs';
 import type { Config } from 'vega-embed';
 
 /** Media query that tracks the user's light or dark mode preference */
@@ -64,6 +66,8 @@ export class Visualization {
   /** Whether dark mode is active; the chart is re-embedded with new colors when it changes */
   private readonly isDarkMode = signal(window.matchMedia(DARK_MODE_QUERY).matches);
 
+  private readonly http = inject(HttpClient);
+
   constructor() {
     const darkModeQuery = window.matchMedia(DARK_MODE_QUERY);
     const onColorSchemeChange = (event: MediaQueryListEvent) => this.isDarkMode.set(event.matches);
@@ -94,11 +98,16 @@ export class Visualization {
   }
 
   private async embedVisualization(container: HTMLElement, bindings: HTMLElement, url: string): Promise<() => void> {
-    const { default: embed } = await import('vega-embed');
+    const { default: embed, vega } = await import('vega-embed');
+    // Loads the spec and its data through HttpClient so that dataLastModifiedInterceptor records the data's dates
+    const loader = vega.loader();
+    loader.http = (uri) => firstValueFrom(this.http.get(uri, { responseType: 'text' }));
+
     const { finalize } = await embed(container, url, {
       renderer: 'canvas',
       bind: bindings,
       config: createThemeConfig(container),
+      loader,
     });
 
     return finalize;

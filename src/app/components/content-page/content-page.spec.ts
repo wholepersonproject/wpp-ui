@@ -1,4 +1,4 @@
-import { Component, input, Provider, signal } from '@angular/core';
+import { Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
@@ -7,16 +7,8 @@ import { screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { provideMarkdown } from 'ngx-markdown';
 import { describe, expect, it, vi } from 'vitest';
-import { Visualization } from '../visualization/visualization';
+import { DataLastModifiedDates } from '../../data-last-modified-dates';
 import { ContentPage } from './content-page';
-import { DataLastModifiedService } from './data-last-modified-service';
-import { TableService } from './table-service';
-
-/** Stands in for charts, which need vega-embed and `matchMedia` */
-@Component({ selector: 'wpp-visualization', template: '' })
-class VisualizationStub {
-  readonly url = input.required<string>();
-}
 
 /** Renders a content page with a single section holding the given content blocks. */
 async function renderPage(content: Record<string, unknown>[], providers: Provider[] = []): Promise<void> {
@@ -83,27 +75,14 @@ describe('ContentPage', () => {
   });
 
   it("shows the data's date when the data changed after the page", async () => {
-    const getLatest = vi.fn().mockResolvedValue(new Date(2026, 11, 1));
-    TestBed.overrideComponent(ContentPage, {
-      remove: { imports: [Visualization] },
-      add: { imports: [VisualizationStub] },
-    });
     await renderPage(
-      [
-        { type: 'table', url: 'https://cdn.example.org/table.csv', columns: [] },
-        { type: 'visualization', url: 'assets/chart.vl.json' },
-      ],
+      [],
       [
         { provide: LastModifiedDates, useValue: { current: signal(new Date(2026, 9, 21)) } },
-        { provide: DataLastModifiedService, useValue: { getLatest } },
-        { provide: TableService, useValue: { generateTableRows: vi.fn(), getTableRows: () => [] } },
+        { provide: DataLastModifiedDates, useValue: { get: () => new Date(2026, 11, 1) } },
       ],
     );
 
-    expect(await screen.findByText('December 1, 2026')).toBeVisible();
-    expect(getLatest).toHaveBeenCalledWith({
-      tableUrls: ['https://cdn.example.org/table.csv'],
-      visualizationUrls: ['assets/chart.vl.json'],
-    });
+    expect(screen.getByText('December 1, 2026')).toBeVisible();
   });
 });
