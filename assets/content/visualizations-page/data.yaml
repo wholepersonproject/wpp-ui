@@ -61,6 +61,12 @@ content:
         data: |
           Explore how many biological processes occur at which spatial and temporal scales.
 
+      - type: button
+        text: 3D time-space graph
+        route: https://cdn.wholepersonphysiome.org/data-products/visualizations/wpp-temporal-spatial-counts-cleaned-3d.html
+        icon: open_in_new
+        newTab: true
+
       - type: visualization
         url: assets/content/visualizations-page/time-space.vl.json
 
