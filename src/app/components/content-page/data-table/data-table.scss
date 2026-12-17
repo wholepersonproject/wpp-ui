@@ -1,7 +1,18 @@
+@use '@atlasng/design-system' as ds;
+
 :host {
   display: block;
 }
 
 ang-table {
   max-height: none;
+
+  // TODO: Remove once AtlasNG frozen columns cover the cells scrolling beneath them
+  // (https://github.com/cns-iu/AtlasNG/issues/742).
+  // Rows are transparent by default, so frozen cells that inherit their background let scrolled cells show through.
+  @include ds.table-overrides(
+    (
+      cell-background-color: var(--mat-sys-surface-container-lowest),
+    )
+  );
 }

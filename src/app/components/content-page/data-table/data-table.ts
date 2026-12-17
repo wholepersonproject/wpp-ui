@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, TemplateRef, viewChild } from '@angular/core';
+import { watchBreakpoint } from '@atlasng/cdk';
 import { AnyLink } from '@atlasng/common';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { CellContext, Table, TableColumn } from '@atlasng/design-system/table';
@@ -16,6 +17,9 @@ export const TOTALS_ROW_LABEL = 'Total';
 /** Minimum width in pixels for sticky columns, which do not grow with the table */
 const STICKY_COLUMN_MIN_WIDTH = 240;
 
+/** Minimum width in pixels for sticky columns on phones, which leaves room for the columns scrolling beside them */
+const PHONE_STICKY_COLUMN_MIN_WIDTH = 160;
+
 /**
  * Renders a CSV-backed table from page content with sortable columns, link cells, and an optional summary row
  * totaling numeric columns.
@@ -31,6 +35,14 @@ export class DataTable {
   readonly content = input.required<TableContent>();
 
   private readonly tableService = inject(TableService);
+
+  /** Whether the viewport is phone-sized */
+  private readonly isPhone = watchBreakpoint('x-small only');
+
+  /** Minimum width for sticky columns at the current viewport size */
+  private readonly stickyColumnMinWidth = computed(() =>
+    this.isPhone() ? PHONE_STICKY_COLUMN_MIN_WIDTH : STICKY_COLUMN_MIN_WIDTH,
+  );
 
   /** Body cell template for columns with an associated link column */
   private readonly linkCellTemplate = viewChild.required<TemplateRef<CellContext<TableRow>>>('linkCell');
@@ -72,7 +84,7 @@ export class DataTable {
       name: column.label.trim(),
       sortable: true,
       frozenLeft: column.sticky,
-      minWidth: column.minWidth ?? (column.sticky ? STICKY_COLUMN_MIN_WIDTH : 132),
+      minWidth: column.minWidth ?? (column.sticky ? this.stickyColumnMinWidth() : 132),
       headerTemplate: TextHeaderCellDefinition,
       headerConfig: { align: column.numeric ? 'end' : 'start' },
       ...this.createSummary(column, index),
