@@ -71,7 +71,12 @@
               <img class="content-page-image" [src]="subsection.src" [alt]="subsection.alt" />
             }
             @if (subsection.type === 'button') {
-              <a matButton="filled" [attr.href]="subsection.route" [attr.download]="subsection.download ? '' : null">
+              <a
+                matButton="filled"
+                [attr.href]="subsection.route"
+                [attr.download]="subsection.download ? '' : null"
+                [attr.target]="subsection.newTab ? '_blank' : null"
+              >
                 @if (subsection.icon) {
                   <mat-icon [fontIcon]="subsection.icon" />
                 }
